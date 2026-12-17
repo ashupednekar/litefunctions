@@ -48,12 +48,7 @@ templ FunctionTrafficPanel(fn Function, ep Endpoint) {
 
 templ FunctionBuildPanel(fn Function) {
 	<div id={ "fn-build-" + fn.ID } class="z-fn-config hidden" data-fn-build>
-		<div class="z-fn-config-head">
-			<span class="z-panel-title">@Icon("package", "") Build logs</span>
-			<span class="z-badge z-badge-muted">{ fn.Name }</span>
-			<span class="z-help">Gitea Actions runner output for this project.</span>
-		</div>
-		<div class="z-fn-traffic-logs">
+		<div class="z-fn-traffic-logs" style="border-top:0;padding-top:0">
 			<div class="z-log-toolbar">
 				<span class="z-label">@Icon("terminal", "") Live build logs</span>
 				<button id={ "fn-build-toggle-" + fn.ID } class="z-btn z-btn-sm" onclick={ templ.JSFuncCall("toggleFnBuildStream", fn.ID) }>Pause</button>
