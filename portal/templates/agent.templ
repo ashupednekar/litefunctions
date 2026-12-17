@@ -104,12 +104,11 @@ templ AgentContent() {
 						<button class="z-btn z-btn-sm" onclick="newPlan()">@Icon("refresh", "") Reset</button>
 					</div>
 				</div>
-				<div id="agent-conversation" class="z-panel-body" style="flex:1;display:flex;flex-direction:column;gap:12px;min-height:380px;max-height:560px;overflow-y:auto">
-					<div style="display:flex;gap:9px">
-						<span class="z-user-avatar" style="width:24px;height:24px;background:rgba(110,168,254,.16);border-color:rgba(110,168,254,.35);color:#cfe0ff">AI</span>
-						<div style="flex:1;background:rgba(110,168,254,.045);border:1px solid rgba(110,168,254,.16);border-radius:2px;padding:9px 11px;font-size:11.5px;color:var(--text-2);line-height:1.6">Describe what you want to build. I will inspect the project, create the function packages, add routes, and commit everything to your repo.</div>
+				<div id="agent-conversation" class="z-chat-stream z-panel-body" style="flex:1;gap:18px;min-height:380px;max-height:560px;overflow-y:auto">
+					<div class="z-chat-empty" id="agent-conversation-empty">
+						<div class="z-chat-empty-title">What are we building?</div>
+						<div class="z-help">Describe a change and the agent will inspect the repo, edit files, run tools, and show the result here.</div>
 					</div>
-					<div class="z-help" id="agent-conversation-empty">No messages yet. Try one of the suggestions or write your own prompt.</div>
 				</div>
 				<div class="z-panel-body" style="border-top:1px solid var(--border);padding-top:10px">
 					<div class="z-input-group">
@@ -150,14 +149,17 @@ templ AgentContent() {
 			try { localStorage.removeItem(agentSessionKey()); } catch (err) { /* ignore */ }
 			const conversation = document.getElementById("agent-conversation");
 			conversation.innerHTML = "";
-			const intro = document.createElement("div");
-			intro.style.cssText = "display:flex;gap:9px";
-			intro.innerHTML = '<span class="z-user-avatar" style="width:24px;height:24px;background:rgba(110,168,254,.16);border-color:rgba(110,168,254,.35);color:#cfe0ff">AI</span><div style="flex:1;background:rgba(110,168,254,.045);border:1px solid rgba(110,168,254,.16);border-radius:2px;padding:9px 11px;font-size:11.5px;color:var(--text-2);line-height:1.6">Describe what you want to build. I will inspect the project, create the function packages, add routes, and commit everything to your repo.</div>';
-			conversation.appendChild(intro);
 			const empty = document.createElement("div");
-			empty.className = "z-help";
+			empty.className = "z-chat-empty";
 			empty.id = "agent-conversation-empty";
-			empty.textContent = "No messages yet. Try one of the suggestions or write your own prompt.";
+			const title = document.createElement("div");
+			title.className = "z-chat-empty-title";
+			title.textContent = "What are we building?";
+			const sub = document.createElement("div");
+			sub.className = "z-help";
+			sub.textContent = "Describe a change and the agent will inspect the repo, edit files, run tools, and show the result here.";
+			empty.appendChild(title);
+			empty.appendChild(sub);
 			conversation.appendChild(empty);
 			document.getElementById("agent-conversation-status").textContent = "ready";
 			document.getElementById("agent-conversation-status").className = "z-badge z-badge-muted";
@@ -168,22 +170,17 @@ templ AgentContent() {
 			const conversation = document.getElementById("agent-conversation");
 			document.getElementById("agent-conversation-empty")?.remove();
 			const row = document.createElement("div");
-			row.style.display = "flex";
-			row.style.gap = "9px";
-			const avatar = document.createElement("span");
-			avatar.className = "z-user-avatar";
-			avatar.style.width = "24px";
-			avatar.style.height = "24px";
-			avatar.textContent = role === "assistant" ? "AI" : "You";
-			if (role === "assistant") {
-				avatar.style.background = "rgba(110,168,254,.16)";
-				avatar.style.borderColor = "rgba(110,168,254,.35)";
-				avatar.style.color = "#cfe0ff";
-			}
+			row.className = "z-chat-msg " + role;
+			const meta = document.createElement("div");
+			meta.className = "z-chat-meta";
+			const who = document.createElement("span");
+			who.className = "z-chat-role";
+			who.textContent = role === "assistant" ? "opencode" : "you";
+			meta.appendChild(who);
 			const body = document.createElement("div");
-			body.style.cssText = "flex:1;border:1px solid var(--border);border-radius:2px;padding:9px 11px;font-size:11.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;background:rgba(255,255,255,.025);color:var(--text-2)";
+			body.className = "z-chat-body";
 			body.textContent = text;
-			row.appendChild(avatar);
+			row.appendChild(meta);
 			row.appendChild(body);
 			conversation.appendChild(row);
 			conversation.scrollTop = conversation.scrollHeight;
@@ -210,14 +207,29 @@ templ AgentContent() {
 				if (!res.ok) return;
 				const data = await res.json();
 				const messages = (data.messages || []).filter(m => m.text && (m.role === "user" || m.role === "assistant"));
-				if (!messages.length) return;
+				const calls = data.tool_calls || [];
+				if (!messages.length && !calls.length) return;
 				const conversation = document.getElementById("agent-conversation");
 				conversation.innerHTML = "";
-				messages.forEach(m => appendAgentMessage(m.role, displayStoredText(m.role, m.text)));
-				const calls = data.tool_calls || [];
-				if (calls.length) {
-					const names = [...new Set(calls.map(c => c.tool).filter(Boolean))];
-					appendAgentMessage("assistant", calls.length + " tool calls · " + names.slice(0, 5).join(", "));
+				const byMessage = new Map();
+				calls.forEach(call => {
+					const key = call.message_id || "";
+					if (!byMessage.has(key)) byMessage.set(key, []);
+					byMessage.get(key).push(call);
+				});
+				messages.forEach(m => {
+					const body = appendAgentMessage(m.role, displayStoredText(m.role, m.text));
+					const list = byMessage.get(m.id);
+					if (list && list.length) {
+						window.setAgentToolCalls(body.closest(".z-chat-msg"), list);
+						byMessage.delete(m.id);
+					}
+				});
+				const leftovers = [];
+				byMessage.forEach(list => leftovers.push(...list));
+				if (leftovers.length) {
+					const last = conversation.lastElementChild;
+					if (last) window.setAgentToolCalls(last, leftovers);
 				}
 				const chat = data.chat;
 				if (chat) {
@@ -230,6 +242,7 @@ templ AgentContent() {
 						appendAgentMessage("assistant", chat.reply);
 					}
 				}
+				conversation.scrollTop = conversation.scrollHeight;
 			} catch (err) { /* ignore */ }
 		}
 
@@ -302,9 +315,11 @@ templ AgentContent() {
 				}
 				const chat = await window.pollAgentChat(started.chat_id, data => {
 					pending.textContent = window.agentActivityText(data);
+					window.setAgentToolCalls(pending.closest(".z-chat-msg"), data.tool_calls);
 				});
 				pending.style.color = "";
 				pending.style.fontStyle = "";
+				window.setAgentToolCalls(pending.closest(".z-chat-msg"), chat.tool_calls);
 				if (chat.status === "completed") {
 					pending.textContent = chat.reply || "(the agent returned an empty response)";
 					convStatus.textContent = "ready";

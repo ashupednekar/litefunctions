@@ -1530,6 +1530,68 @@ button, input, select, textarea { font: inherit; }
   .z-agent-palette-box { max-height: 86vh; }
 }
 
+/* ---------- OpenCode-style agent chat ---------- */
+.z-chat-stream { display: flex; flex-direction: column; gap: 18px; }
+.z-chat-empty { padding: 28px 8px; color: var(--text-3); }
+.z-chat-empty-title { margin-bottom: 5px; font-size: 15px; font-weight: 600; letter-spacing: -.01em; color: var(--text); }
+.z-chat-msg { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.z-chat-meta {
+  display: flex; align-items: center; gap: 7px;
+  font-family: var(--font-mono); font-size: 9px; font-weight: 600;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--text-4);
+}
+.z-chat-role { color: var(--text-3); }
+.z-chat-msg.assistant .z-chat-role { color: var(--accent); }
+.z-chat-body {
+  font-size: 12px; line-height: 1.7; color: var(--text-2);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.z-chat-msg.user .z-chat-body { color: var(--text); border-left: 2px solid var(--border-3); padding-left: 11px; }
+.z-chat-body.pending { color: var(--text-4); font-style: italic; }
+.z-chat-body.error { color: var(--red); }
+
+.z-tool-calls {
+  margin-top: 4px; border: 1px solid var(--border); border-radius: 2px;
+  background: #101012; font-family: var(--font-mono); font-size: 10px;
+}
+.z-tool-calls > summary {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 9px; color: var(--text-3); cursor: pointer;
+  list-style: none; user-select: none;
+}
+.z-tool-calls > summary::-webkit-details-marker { display: none; }
+.z-tool-calls > summary::before { content: "▸"; color: var(--text-4); font-size: 9px; }
+.z-tool-calls[open] > summary::before { content: "▾"; }
+.z-tool-calls > summary:hover { background: #151518; color: var(--text); }
+.z-tool-call-list { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+.z-tool-call { border-bottom: 1px solid var(--border); }
+.z-tool-call:last-child { border-bottom: 0; }
+.z-tool-call > summary {
+  display: flex; align-items: center; gap: 7px;
+  padding: 6px 9px 6px 18px; color: var(--text-3); cursor: pointer;
+  list-style: none; user-select: none;
+}
+.z-tool-call > summary::-webkit-details-marker { display: none; }
+.z-tool-call > summary:hover { background: #151518; color: var(--text-2); }
+.z-tool-chevron { display: flex; align-items: center; justify-content: center; width: 10px; height: 10px; color: var(--text-4); }
+.z-tool-chevron svg { width: 10px; height: 10px; transition: transform .1s ease; }
+.z-tool-call[open] .z-tool-chevron svg { transform: rotate(90deg); }
+.z-tool-status { width: 10px; text-align: center; font-size: 9px; }
+.z-tool-status.done { color: var(--green); }
+.z-tool-status.running { color: var(--accent); }
+.z-tool-status.error { color: var(--red); }
+.z-tool-name { color: var(--text-2); }
+.z-tool-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-4); font-size: 9.5px; }
+.z-tool-call-body { padding: 8px 9px 10px 18px; border-top: 1px solid var(--border); background: #0c0c0e; }
+.z-tool-section + .z-tool-section { margin-top: 8px; }
+.z-tool-label { margin-bottom: 4px; font-size: 8.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-4); }
+.z-tool-pre {
+  margin: 0; max-height: 220px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+  border: 1px solid var(--border); border-radius: 2px; background: #0a0a0c;
+  padding: 8px 9px; font-family: var(--font-mono); font-size: 10px; line-height: 1.55; color: var(--text-2);
+}
+.z-tool-empty { color: var(--text-4); font-size: 10px; }
+
 /* ---------- Zed-like editor theme normalization ---------- */
 .ace-dracula { background-color: #0e0e10 !important; color: #e4e4e7 !important; }
 .ace-dracula .ace_gutter { background: #111113 !important; color: #6f6f78 !important; border-right: 1px solid var(--border); }
