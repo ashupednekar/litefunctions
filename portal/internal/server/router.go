@@ -8,6 +8,7 @@ import (
 	"github.com/ashupednekar/litefunctions/portal/internal/handlers"
 	"github.com/ashupednekar/litefunctions/portal/internal/server/middleware"
 	"github.com/ashupednekar/litefunctions/portal/static"
+	"github.com/gin-gonic/gin"
 )
 
 func (s *Server) BuildRoutes() {
@@ -51,11 +52,9 @@ func (s *Server) BuildRoutes() {
 		internal.GET("/projects/:name/", internalHandlers.GetProject)
 	}
 
-	dashboard := s.router.Group("/")
-	dashboard.Use(middleware.AuthMiddleware(auth.GetStore()))
-	{
-		dashboard.GET("/dashboard/", ui.Dashboard)
-	}
+	s.router.GET("/dashboard/", middleware.AuthMiddleware(auth.GetStore()), func(c *gin.Context) {
+		c.Redirect(http.StatusFound, "/functions/")
+	})
 
 	protected := s.router.Group("/")
 	protected.Use(
@@ -81,6 +80,7 @@ func (s *Server) BuildRoutes() {
 	apiJoined := s.router.Group("/api/")
 	apiJoined.Use(middleware.AuthMiddleware(auth.GetStore()))
 	{
+		apiJoined.GET("/projects/", projectHandlers.ListProjects)
 		apiJoined.POST("/projects/", projectHandlers.CreateProject)
 		apiJoined.POST("/projects/join/", projectHandlers.JoinProjectByInvite)
 		// Agent history/activity reads do not need a repo clone. Moving them
@@ -102,7 +102,6 @@ func (s *Server) BuildRoutes() {
 
 		manager := middleware.RequireProjectRole("owner", "manager")
 
-		api.GET("/projects/", projectHandlers.ListProjects)
 		api.GET("/projects/:id/", projectHandlers.GetProject)
 		api.DELETE("/projects/:id/", manager, projectHandlers.DeleteProject)
 		api.POST("/projects/sync/", manager, projectHandlers.SyncProject)

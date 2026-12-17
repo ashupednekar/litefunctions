@@ -5,10 +5,10 @@ import (
 	"encoding/hex"
 	"fmt"
 	"log/slog"
+	"net/http"
 	"strings"
 	"time"
 
-	agentadaptor "github.com/ashupednekar/litefunctions/agent/adaptor"
 	"github.com/ashupednekar/litefunctions/common/sample"
 	accessAdaptors "github.com/ashupednekar/litefunctions/portal/internal/access/adaptors"
 	"github.com/ashupednekar/litefunctions/portal/internal/auth"
@@ -111,7 +111,6 @@ func (h *UIHandlers) Home(ctx *gin.Context) {
 	}
 
 	uid := userID.([]byte)
-	username := ctx.GetString("userName")
 	activeProjectID, _ := ctx.Cookie("lws_project")
 
 	var projects []templates.Project
@@ -130,79 +129,31 @@ func (h *UIHandlers) Home(ctx *gin.Context) {
 		}
 	}
 
-	data := templates.HomeAgentData{
-		Username:        username,
-		Projects:        projects,
-		ActiveProjectID: activeProjectID,
+	if len(projects) == 0 {
+		shell := templates.ShellData{
+			Title:    "Projects",
+			Section:  "Setup",
+			Username: ctx.GetString("userName"),
+		}
+		page := templates.BaseLayout(shell, templates.NoProjectsContent())
+		if err := page.Render(ctx, ctx.Writer); err != nil {
+			slog.Error("page render failed", "error", err)
+		}
+		return
 	}
+
+	chosen := ""
 	for _, p := range projects {
 		if p.ID == activeProjectID {
-			data.ActiveProject = p.Name
-			data.Role = p.Role
+			chosen = p.ID
 			break
 		}
 	}
-	if data.ActiveProject == "" && len(projects) > 0 {
-		// The agent screen is only useful with an active project.
-		data.ActiveProjectID = projects[0].ID
-		data.ActiveProject = projects[0].Name
-		data.Role = projects[0].Role
-		ctx.SetCookie("lws_project", projects[0].ID, 60*60*24*30, "/", "", false, true)
+	if chosen == "" {
+		chosen = projects[0].ID
 	}
-
-	if data.ActiveProjectID != "" && h.state.DBPool != nil {
-		if raw, err := hex.DecodeString(data.ActiveProjectID); err == nil && len(raw) == 16 {
-			var projectUUID pgtype.UUID
-			copy(projectUUID.Bytes[:], raw)
-			projectUUID.Valid = true
-			q := agentadaptor.New(h.state.DBPool)
-			sessions, err := q.ListAgentSessionsForProject(ctx.Request.Context(), agentadaptor.ListAgentSessionsForProjectParams{
-				ProjectID: projectUUID,
-				UserID:    uid,
-				RowLimit:  20,
-			})
-			if err == nil {
-				for _, session := range sessions {
-					summary := templates.AgentSessionSummary{
-						ID:      session.ID,
-						Title:   session.Title,
-						Updated: relativeTime(session.UpdatedAt.Time),
-					}
-					chats, err := q.ListAgentChatsForSession(ctx.Request.Context(), agentadaptor.ListAgentChatsForSessionParams{
-						SessionID: session.ID,
-						Limit:     1,
-					})
-					if err == nil && len(chats) > 0 {
-						chat := chats[0]
-						if strings.TrimSpace(chat.Prompt) != "" {
-							summary.Preview = truncateText(chat.Prompt, 80)
-						}
-					}
-					if summary.Title == "" {
-						summary.Title = "Session"
-					}
-					if summary.Preview == "" {
-						summary.Preview = "No messages yet"
-					}
-					data.Sessions = append(data.Sessions, summary)
-				}
-			}
-		}
-	}
-
-	shell := templates.ShellData{
-		Title:       "Agent",
-		Section:     "Workspace",
-		Active:      "home",
-		Username:    username,
-		Role:        data.Role,
-		ProjectID:   data.ActiveProjectID,
-		ProjectName: data.ActiveProject,
-	}
-	page := templates.BaseLayout(shell, templates.HomeAgentContent(data))
-	if err := page.Render(ctx, ctx.Writer); err != nil {
-		slog.Error("page render failed", "error", err)
-	}
+	ctx.SetCookie("lws_project", chosen, 60*60*24*30, "/", "", false, true)
+	ctx.Redirect(http.StatusFound, "/functions/")
 }
 
 func (h *UIHandlers) Dashboard(ctx *gin.Context) {
@@ -381,7 +332,7 @@ func (h *UIHandlers) Functions(ctx *gin.Context) {
 	}
 
 	page := templates.BaseLayout(
-		shellData(ctx, "Functions", "Workspace", "functions"),
+		shellData(ctx, "Functions", "Build", "functions"),
 		templates.FunctionContent(functions, langs, activeProjectID, usernameStr, samples, h.loadEndpoints(ctx), repoURL),
 	)
 

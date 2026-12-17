@@ -25,31 +25,27 @@ templ BaseLayout(data ShellData, content templ.Component) {
 					</a>
 
 					<div class="z-workspace-switch">
-						<a href="/" class="z-project-btn" title="Switch project">
+						<button type="button" class="z-project-btn" title="Switch project" onclick="openProjectSwitcher()">
 							<span class="z-project-avatar">{ projectInitial(data.ProjectName) }</span>
 							<span class="z-project-meta">
 								<span class="z-project-name">{ projectLabel(data.ProjectName) }</span>
 								<span class="z-project-role">{ projectRole(data.Role) }</span>
 							</span>
 							@Icon("chevron-down", "w-3 h-3 text-[#5b5b65]")
-						</a>
+						</button>
 					</div>
 
 					<nav class="z-sidebar-scroll">
 						<div class="z-nav-section">
-							@NavItem("/", "Agent", "sparkles", data.Active == "home", "")
-							@NavItem("/dashboard/", "Overview", "grid", data.Active == "overview", "")
+							<div class="z-nav-label">Build</div>
+							@NavItem("/functions/", "Functions", "code", data.Active == "functions", "")
+							@NavItem("/agent/", "Plan", "sparkles", data.Active == "agent", "")
 						</div>
 						<div class="z-nav-section">
 							<div class="z-nav-label">Project</div>
 							@NavItem("/dependencies/", "Dependencies", "package", data.Active == "dependencies", "")
 							@NavItem("/configuration/", "Configs & Secrets", "key", data.Active == "configuration", "")
 							@NavItem("/access/", "Team & Access", "users", data.Active == "access", "")
-						</div>
-						<div class="z-nav-section">
-							<div class="z-nav-label">Build</div>
-							@NavItem("/functions/", "Functions", "code", data.Active == "functions", "")
-							@NavItem("/agent/", "Plan", "sparkles", data.Active == "agent", "")
 						</div>
 						<div class="z-nav-section">
 							<div class="z-nav-label">Data</div>
@@ -92,7 +88,7 @@ templ BaseLayout(data ShellData, content templ.Component) {
 						<div class="z-titlebar-spacer"></div>
 						<button class="z-cmd-trigger" onclick="openSpotlight()">
 							@Icon("search", "")
-							<span>Search workspace…</span>
+							<span>Search project…</span>
 							<span class="z-kbd">⌘</span><span class="z-kbd">K</span>
 						</button>
 						<div style="position:relative">
@@ -109,7 +105,7 @@ templ BaseLayout(data ShellData, content templ.Component) {
 										<div style="font-size:10px;color:var(--text-3)">{ data.Role }</div>
 									</div>
 								</div>
-								<a href="/" class="z-user-menu-item">@Icon("sparkles", "") Agent home</a>
+								<a href="/functions/" class="z-user-menu-item">@Icon("code", "") Functions</a>
 								<a href="/configuration/" class="z-user-menu-item">@Icon("key", "") Project settings</a>
 								<div class="z-user-menu-sep"></div>
 								<a href="/logout/" class="z-user-menu-item danger">@Icon("arrow-right", "") Sign out</a>
@@ -194,6 +190,30 @@ templ BaseLayout(data ShellData, content templ.Component) {
 					<div class="z-spotlight-foot">
 						<span id="agent-dock-status">Enter to send · Shift+Enter for a new line</span>
 						<span style="margin-left:auto">not yet: db · persistent streams</span>
+					</div>
+				</div>
+			</div>
+
+			<div id="project-switcher-modal" class="z-modal-backdrop" onclick="closeProjectSwitcher()">
+				<div class="z-modal" onclick="event.stopPropagation()">
+					<div class="z-modal-header">
+						@Icon("layers", "")
+						<span class="z-modal-title">Projects</span>
+						<button class="z-icon-btn" style="margin-left:auto" type="button" onclick="closeProjectSwitcher()" aria-label="Close projects">@Icon("close", "")</button>
+					</div>
+					<div class="z-modal-body">
+						<div id="project-switcher-list" class="z-list" style="border:1px solid var(--border);border-radius:2px;overflow:hidden"></div>
+						<div class="z-divider"></div>
+						<div class="z-field">
+							<label class="z-label" for="project-switcher-name">New project</label>
+							<div class="z-input-group">
+								<input id="project-switcher-name" class="z-input" placeholder="project-name" onkeydown="if(event.key==='Enter'){createProjectFromSwitcher()}"/>
+								<button class="z-btn z-btn-primary" type="button" onclick="createProjectFromSwitcher()">Create</button>
+							</div>
+						</div>
+					</div>
+					<div class="z-modal-foot">
+						<button class="z-btn" type="button" onclick="closeProjectSwitcher()">Close</button>
 					</div>
 				</div>
 			</div>

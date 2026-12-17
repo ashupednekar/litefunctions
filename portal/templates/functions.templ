@@ -36,7 +36,7 @@ templ FunctionContent(functions []Function, langs []Lang, activeProjectID string
 @templ.JSONScript("function-samples", samples)
 @templ.JSONScript("endpoint-list", endpoints)
 
-@PageHead("Functions", "Write, edit and deploy functions in Go, Rust, Python, TypeScript or Lua.", "Workspace", templ.Raw(`
+@PageHead("Functions", "Write, edit and deploy functions in Go, Rust, Python, TypeScript or Lua.", "Build", templ.Raw(`
 	<button class="z-btn" onclick="openSpotlight()">`+svgSearch()+` Search</button>
 	<button class="z-btn z-btn-primary" onclick="openCreate()">`+svgPlus()+` New function</button>
 `))
