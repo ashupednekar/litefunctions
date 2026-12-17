@@ -354,31 +354,128 @@
     });
   };
 
+  function agentToolInput(value) {
+    if (value === null || value === undefined || value === "") return "";
+    if (typeof value === "string") {
+      try { return JSON.stringify(JSON.parse(value), null, 2); } catch (err) { return value; }
+    }
+    try { return JSON.stringify(value, null, 2); } catch (err) { return String(value); }
+  }
+
+  function agentToolOutput(value) {
+    if (value === null || value === undefined) return "";
+    const text = String(value);
+    if (!text.trim()) return "";
+    try { return JSON.stringify(JSON.parse(text), null, 2); } catch (err) { return text; }
+  }
+
+  function agentToolSection(label, text) {
+    if (!text) return null;
+    const wrap = document.createElement("div");
+    wrap.className = "z-tool-section";
+    const head = document.createElement("div");
+    head.className = "z-tool-label";
+    head.textContent = label;
+    const pre = document.createElement("pre");
+    pre.className = "z-tool-pre";
+    pre.textContent = text;
+    wrap.appendChild(head);
+    wrap.appendChild(pre);
+    return wrap;
+  }
+
+  function agentToolCallNode(call, openIDs) {
+    const details = document.createElement("details");
+    details.className = "z-tool-call";
+    if (call.id) {
+      details.dataset.callId = call.id;
+      if (openIDs && openIDs.has(call.id)) details.open = true;
+    }
+    const summary = document.createElement("summary");
+    const chevron = document.createElement("span");
+    chevron.className = "z-tool-chevron";
+    chevron.innerHTML = zIcon("chevron-right");
+    const status = document.createElement("span");
+    const st = String(call.status || "").toLowerCase();
+    status.className = "z-tool-status " + (st === "error" || st === "failed" ? "error" : (st === "running" ? "running" : "done"));
+    status.textContent = st === "running" ? "◌" : (st === "error" || st === "failed" ? "✗" : "✓");
+    const tool = document.createElement("span");
+    tool.className = "z-tool-name";
+    tool.textContent = call.tool || "tool";
+    const title = document.createElement("span");
+    title.className = "z-tool-title";
+    title.textContent = call.title || "";
+    summary.appendChild(chevron);
+    summary.appendChild(status);
+    summary.appendChild(tool);
+    if (call.title) summary.appendChild(title);
+    details.appendChild(summary);
+
+    const body = document.createElement("div");
+    body.className = "z-tool-call-body";
+    const input = agentToolInput(call.input);
+    const output = agentToolOutput(call.output);
+    const err = call.error ? String(call.error) : "";
+    [["Input", input], ["Output", output], ["Error", err]].forEach(function (pair) {
+      const section = agentToolSection(pair[0], pair[1]);
+      if (section) body.appendChild(section);
+    });
+    if (!body.childElementCount) {
+      const empty = document.createElement("div");
+      empty.className = "z-tool-empty";
+      empty.textContent = "No input or output captured.";
+      body.appendChild(empty);
+    }
+    details.appendChild(body);
+    return details;
+  }
+
+  window.setAgentToolCalls = function (host, calls) {
+    if (!host) return;
+    const list = (Array.isArray(calls) ? calls : []).filter(function (call) { return call && (call.id || call.tool); });
+    const existing = host.querySelector(":scope > .z-tool-calls");
+    if (!list.length) {
+      if (existing) existing.remove();
+      return;
+    }
+    const openIDs = new Set();
+    if (existing) {
+      existing.querySelectorAll(".z-tool-call[open]").forEach(function (node) {
+        if (node.dataset.callId) openIDs.add(node.dataset.callId);
+      });
+      existing.remove();
+    }
+    const group = document.createElement("details");
+    group.className = "z-tool-calls";
+    const summary = document.createElement("summary");
+    const names = [];
+    list.forEach(function (call) {
+      if (call.tool && names.indexOf(call.tool) === -1) names.push(call.tool);
+    });
+    const countLabel = list.length + " tool call" + (list.length === 1 ? "" : "s");
+    summary.textContent = countLabel + (names.length ? " · " + names.slice(0, 4).join(", ") + (names.length > 4 ? " +" + (names.length - 4) : "") : "");
+    group.appendChild(summary);
+    const items = document.createElement("div");
+    items.className = "z-tool-call-list";
+    list.forEach(function (call) { items.appendChild(agentToolCallNode(call, openIDs)); });
+    group.appendChild(items);
+    host.appendChild(group);
+  };
+
   window.agentActivityText = function (run) {
     if (!run) return "Thinking…";
     if (run.status === "failed") return run.error || "The agent run failed.";
     if (run.status === "canceled") return "The agent run was canceled.";
-    const lines = [];
+    if (run.status === "completed") return "Done.";
     const calls = Array.isArray(run.tool_calls) ? run.tool_calls : [];
-    const seen = new Set();
-    calls.forEach(function (call) {
-      if (!call || !call.tool || seen.has(call.id)) return;
-      seen.add(call.id);
-      const mark = call.status === "running" ? "→" : (call.status === "error" ? "✗" : "✓");
-      let line = mark + " " + call.tool;
-      if (call.title) line += " · " + call.title;
-      lines.push(line);
-    });
-    const functions = Array.isArray(run.functions) ? run.functions : [];
-    if (functions.length) {
-      const names = functions.slice(0, 4).map(function (fn) { return fn.name; }).join(", ");
-      lines.push("Functions: " + names + (functions.length > 4 ? " +" + (functions.length - 4) : ""));
+    for (let i = calls.length - 1; i >= 0; i--) {
+      const call = calls[i];
+      if (call && String(call.status || "").toLowerCase() === "running") {
+        return "Running " + (call.title || call.tool || "tool") + "…";
+      }
     }
-    if (run.latest_function && run.latest_function.name) {
-      lines.push("Latest function: " + run.latest_function.name);
-    }
-    if (!lines.length) lines.push(run.status === "completed" ? "Done." : "Thinking…");
-    return lines.join("\n");
+    if (calls.length) return "Working…";
+    return "Thinking…";
   };
 
   window.sendAgentPrompt = async function () {
@@ -398,10 +495,14 @@
       const started = await window.startAgentChat(prompt, agentSessionID());
       if (started.session_id) setAgentSessionID(started.session_id);
       const run = await window.pollAgentChat(started.chat_id, function (data) {
-        if (pending) pending.textContent = window.agentActivityText(data);
+        if (pending) {
+          pending.textContent = window.agentActivityText(data);
+          window.setAgentToolCalls(pending.closest(".z-agent-msg"), data.tool_calls);
+        }
       });
       if (pending) {
         pending.classList.remove("pending");
+        window.setAgentToolCalls(pending.closest(".z-agent-msg"), run.tool_calls);
         if (run.status === "completed") {
           pending.textContent = run.reply || "(the agent returned an empty response)";
         } else {
