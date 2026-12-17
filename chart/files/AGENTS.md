@@ -197,6 +197,9 @@ across languages.
 - Build micro-functions around domain actions/events, not a generic `-api`
   layer. Prefer Go for those functions and async pub/sub workers for anything
   that should run in the background.
+- Go function packages are handler packages, not standalone programs: use a
+  non-`main` package declaration (the sample uses `package pkg`), export
+  `Handle` or `StreamHandler`, and do not add `package main` or `func main`.
 - Prefix every endpoint with the project: `/<project>/<name>`. That is what the
   gateway and the ingestor's `/lambda/<project>/<name>` route expect.
 - Keep the standard package layout so the portal sync and runtimes can find the
