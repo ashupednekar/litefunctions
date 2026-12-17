@@ -245,7 +245,7 @@ func FunctionTrafficPanel(fn Function, ep Endpoint) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "\" style=\"width:100%;height:520px;border:1px solid var(--border);border-radius:6px;background:#0b0b0c\"></iframe><div class=\"z-help\" style=\"margin:8px 0 0\">Server-rendered UI preview. It calls other functions through their public endpoints or async workers.</div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "\" style=\"width:100%;height:520px;border:1px solid var(--border);border-radius:2px;background:#0b0b0c\"></iframe><div class=\"z-help\" style=\"margin:8px 0 0\">Server-rendered UI preview. It calls other functions through their public endpoints or async workers.</div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

@@ -1,40 +1,94 @@
 package templates
 
 templ HomeAgentContent(data HomeAgentData) {
-	@PageHead("Agent", "Describe what you want to build. The agent writes functions and routes into the active project.", "Workspace", templ.Raw(`
+	@PageHead("Workspace", "Select a project, then build focused micro-functions and UI with the agent.", "Home", templ.Raw(`
 		<button class="z-btn z-btn-primary" onclick="homeOpenProjectModal()">`+svgPlus()+` New project</button>
 	`))
 
 	<div id="home-agent" data-project={ data.ActiveProject } hidden></div>
 
-	<div class="z-home-layout">
-		<aside style="display:flex;flex-direction:column;gap:14px">
-			<div class="z-panel">
-				<div class="z-panel-header">
-					<span class="z-panel-title">Projects</span>
-					<span class="z-badge z-badge-muted">{ itoa(len(data.Projects)) }</span>
+	<div class="z-panel z-gcp-projects">
+		<div class="z-panel-header">
+			<span class="z-panel-title">Projects</span>
+			<span class="z-badge z-badge-muted">{ itoa(len(data.Projects)) }</span>
+			<div class="z-panel-actions">
+				<div class="z-search z-gcp-project-search">
+					@Icon("search", "")
+					<input id="home-project-filter" class="z-input" type="search" placeholder="Filter projects" oninput="homeFilterProjects(this.value)"/>
 				</div>
-				<div class="z-panel-body" style="display:flex;flex-direction:column;gap:7px">
-					if len(data.Projects) == 0 {
-						<div class="z-help">No projects yet. Create one to let the agent write code.</div>
-						<button class="z-btn z-btn-primary z-btn-sm" onclick="homeOpenProjectModal()">Create project</button>
+			</div>
+		</div>
+		<div class="z-panel-body tight">
+			if len(data.Projects) == 0 {
+				<div class="z-empty">
+					<div class="z-empty-icon">@Icon("layers", "")</div>
+					<div class="z-empty-title">No projects yet</div>
+					<div class="z-empty-sub">Create a project to provision its repository and start building with the agent.</div>
+					<button class="z-btn z-btn-primary z-btn-sm" onclick="homeOpenProjectModal()">Create project</button>
+				</div>
+			} else {
+				<div class="z-gcp-project-head">
+					<span>Project name</span>
+					<span>Project ID</span>
+					<span>Role</span>
+					<span>Status</span>
+					<span></span>
+				</div>
+				<div id="home-project-list">
+					for _, p := range data.Projects {
+						<button
+							class={ "z-gcp-project-row", templ.KV("active", data.ActiveProjectID == p.ID) }
+							data-project-name={ p.Name }
+							onclick={ templ.JSFuncCall("homeSelectProject", p.ID) }
+						>
+							<span class="z-gcp-project-main">
+								<span class="z-project-avatar">{ projectInitial(p.Name) }</span>
+								<span class="z-gcp-project-name">{ p.Name }</span>
+							</span>
+							<span class="z-gcp-project-id">{ p.ID }</span>
+							<span class="z-badge z-badge-muted">{ p.Role }</span>
+							<span>
+								if data.ActiveProjectID == p.ID {
+									<span class="z-badge z-badge-green"><span class="z-dot z-dot-green"></span> active</span>
+								} else {
+									<span class="z-badge z-badge-muted">idle</span>
+								}
+							</span>
+							<span class="z-gcp-project-action">
+								if data.ActiveProjectID == p.ID {
+									Open
+								} else {
+									Select
+								}
+							</span>
+						</button>
+					}
+				</div>
+			}
+		</div>
+	</div>
+
+	<div class="z-home-layout" style="margin-top:14px">
+		<aside style="display:flex;flex-direction:column;gap:14px">
+			<div class="z-panel z-gcp-project-info">
+				<div class="z-panel-header">
+					<span class="z-panel-title">Project info</span>
+					if data.ActiveProjectID != "" {
+						<span class="z-badge z-badge-green" style="margin-left:auto">active</span>
+					}
+				</div>
+				<div class="z-panel-body">
+					if data.ActiveProjectID == "" {
+						<div class="z-help">Select a project above to configure the workspace.</div>
 					} else {
-						for _, p := range data.Projects {
-							<button
-								class={ "z-project-card", templ.KV("active", data.ActiveProjectID == p.ID) }
-								style="text-align:left;cursor:pointer;padding:9px 10px"
-								onclick={ templ.JSFuncCall("homeSelectProject", p.ID) }
-							>
-								<div style="display:flex;align-items:center;gap:8px;width:100%">
-									<span class="z-project-avatar" style="width:24px;height:24px;font-size:11px">{ projectInitial(p.Name) }</span>
-									<span style="flex:1;min-width:0;font-size:12px;font-weight:600;color:var(--text)">{ p.Name }</span>
-									if data.ActiveProjectID == p.ID {
-										<span class="z-badge z-badge-green">active</span>
-									}
-								</div>
-								<div class="z-mono" style="font-size:9px;color:var(--text-3);margin-top:5px;text-transform:uppercase;letter-spacing:.06em">{ p.Role } · { shortID(p.ID) }</div>
-							</button>
-						}
+						<dl class="z-kv">
+							<dt>Name</dt>
+							<dd>{ projectLabel(data.ActiveProject) }</dd>
+							<dt>ID</dt>
+							<dd title={ data.ActiveProjectID }>{ data.ActiveProjectID }</dd>
+							<dt>Role</dt>
+							<dd>{ projectRole(data.Role) }</dd>
+						</dl>
 					}
 				</div>
 			</div>
@@ -44,7 +98,7 @@ templ HomeAgentContent(data HomeAgentData) {
 					<span class="z-panel-title">Sessions</span>
 					<button class="z-btn z-btn-sm z-btn-ghost" onclick="homeNewSession()">@Icon("plus", "") New</button>
 				</div>
-				<div id="home-session-list" class="z-panel-body" style="display:flex;flex-direction:column;gap:6px;max-height:420px;overflow:auto">
+				<div id="home-session-list" class="z-panel-body" style="display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto">
 					if data.ActiveProject == "" {
 						<div class="z-help">Select a project to see its sessions.</div>
 					} else if len(data.Sessions) == 0 {
@@ -67,21 +121,21 @@ templ HomeAgentContent(data HomeAgentData) {
 		</aside>
 
 		<main style="display:flex;flex-direction:column;gap:14px;min-width:0">
-			<div class="z-panel" style="display:flex;flex-direction:column;min-height:560px">
+			<div class="z-panel" style="display:flex;flex-direction:column;min-height:540px">
 				<div class="z-panel-header">
-					<span class="z-panel-title">Conversation</span>
+					<span class="z-panel-title">Agent</span>
 					<span id="home-agent-status" class="z-badge z-badge-muted">ready</span>
 					<span class="z-panel-sub">{ projectLabel(data.ActiveProject) }</span>
 				</div>
 				<div id="home-agent-conversation" class="z-panel-body" style="flex:1;display:flex;flex-direction:column;gap:12px;min-height:360px;max-height:520px;overflow-y:auto">
 					<div class="z-agent-msg assistant">
 						<span class="z-agent-msg-avatar">AI</span>
-						<div class="z-agent-msg-body">Describe what you want to build. I will inspect the project, create the function packages, add routes, and commit everything to the repo.</div>
+						<div class="z-agent-msg-body">Describe what you want to build. I will inspect the project, create focused micro-functions, add routes, and commit everything to the repo.</div>
 					</div>
 				</div>
 				<div class="z-panel-body" style="border-top:1px solid var(--border);padding-top:10px">
 					<div class="z-composer">
-						<textarea id="home-agent-prompt" placeholder="e.g. Build an order API with a POST endpoint, a status route, and an async worker…"></textarea>
+						<textarea id="home-agent-prompt" placeholder="e.g. Build an order workflow with Go micro-functions, async NATS workers, and a Python UI…"></textarea>
 						<div class="z-composer-bar">
 							<span class="z-badge z-badge-muted">@Icon("file", "") project repo</span>
 							<span class="z-badge z-badge-muted">@Icon("network", "") MCP tools</span>
@@ -93,7 +147,7 @@ templ HomeAgentContent(data HomeAgentData) {
 							@Icon("sparkles", "")
 							Send to agent
 						</button>
-						<span class="z-help" style="margin:0">Databases, persistent streams and object storage are not supported yet.</span>
+						<span class="z-help" style="margin:0">Go micro-functions · async NATS workers · Python/TypeScript UI</span>
 					</div>
 				</div>
 			</div>
@@ -122,7 +176,7 @@ templ HomeAgentContent(data HomeAgentData) {
 			<div class="z-modal-body">
 				<div class="z-field">
 					<label class="z-label" for="home-new-project-name">Project name</label>
-					<input id="home-new-project-name" class="z-input" placeholder="invoice-system" onkeydown="if(event.key==='Enter'){homeCreateProject()}"/>
+					<input id="home-new-project-name" class="z-input" placeholder="orders-platform" onkeydown="if(event.key==='Enter'){homeCreateProject()}"/>
 					<span class="z-help">A Git repository and build workflow are provisioned for the project.</span>
 				</div>
 			</div>
@@ -331,6 +385,14 @@ templ HomeAgentContent(data HomeAgentData) {
 				if (input) input.disabled = false;
 				if (send) send.disabled = false;
 			}
+		}
+
+		function homeFilterProjects(query) {
+			const needle = (query || "").trim().toLowerCase();
+			document.querySelectorAll("#home-project-list .z-gcp-project-row").forEach(row => {
+				const name = (row.dataset.projectName || row.textContent || "").toLowerCase();
+				row.style.display = (!needle || name.includes(needle)) ? "" : "none";
+			});
 		}
 
 		function homeSelectProject(id) {
