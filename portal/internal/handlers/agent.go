@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"bytes"
 	"context"
 	"encoding/hex"
 	"encoding/json"
@@ -62,6 +63,64 @@ func (h *AgentHandlers) authorizeProject(c *gin.Context, projectID pgtype.UUID) 
 
 func (h *AgentHandlers) agentQueries() *agentadaptor.Queries {
 	return agentadaptor.New(h.state.DBPool)
+}
+
+const defaultAgentDirectory = "/workspace"
+
+// activeProject returns the project selected in the request cookie. Routes
+// that skip ProjectMiddleware still use this to keep agent data project-scoped.
+func (h *AgentHandlers) activeProject(c *gin.Context) (pgtype.UUID, bool) {
+	raw, err := c.Cookie("lws_project")
+	if err != nil || strings.TrimSpace(raw) == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "project cookie missing"})
+		return pgtype.UUID{}, false
+	}
+	projectID, err := parseUUIDHex(raw)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid project id in cookie"})
+		return pgtype.UUID{}, false
+	}
+	return projectID, true
+}
+
+func (h *AgentHandlers) sessionVisibleToUser(c *gin.Context, session agentadaptor.AgentSession) bool {
+	userID, ok := c.Get("userID")
+	if !ok || userID == nil {
+		return false
+	}
+	uid, ok := userID.([]byte)
+	if !ok {
+		return false
+	}
+	if auth.IsSystemUserID(uid) {
+		return true
+	}
+	return len(session.UserID) > 0 && bytes.Equal(session.UserID, uid)
+}
+
+// loadScopedSession verifies project access and loads a session only when it
+// belongs to the active project and the current user.
+func (h *AgentHandlers) loadScopedSession(c *gin.Context, projectID pgtype.UUID, sessionID string) (agentadaptor.AgentSession, bool) {
+	if !h.authorizeProject(c, projectID) {
+		return agentadaptor.AgentSession{}, false
+	}
+	session, err := h.agentQueries().GetAgentSessionForProject(c.Request.Context(), agentadaptor.GetAgentSessionForProjectParams{
+		ID:        sessionID,
+		ProjectID: projectID,
+	})
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			c.JSON(http.StatusNotFound, gin.H{"error": "session not found"})
+			return agentadaptor.AgentSession{}, false
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to load session"})
+		return agentadaptor.AgentSession{}, false
+	}
+	if !h.sessionVisibleToUser(c, session) {
+		c.JSON(http.StatusNotFound, gin.H{"error": "session not found"})
+		return agentadaptor.AgentSession{}, false
+	}
+	return session, true
 }
 
 // saveMessages records the transcript and any tool calls. The surrounding
@@ -133,7 +192,6 @@ type promptRequest struct {
 	Prompt    string `json:"prompt"`
 	SessionID string `json:"session_id"`
 	Title     string `json:"title"`
-	Directory string `json:"directory"`
 }
 
 // Prompt starts an agent chat and returns immediately. The chat continues in the
@@ -162,10 +220,7 @@ func (h *AgentHandlers) Prompt(c *gin.Context) {
 	projectName := c.MustGet("projectName").(string)
 	userName := c.GetString("userName")
 	userID := c.MustGet("userID").([]byte)
-	directory := strings.TrimSpace(req.Directory)
-	if directory == "" {
-		directory = "/workspace"
-	}
+	directory := defaultAgentDirectory
 
 	sessionID := strings.TrimSpace(req.SessionID)
 	title := ""
@@ -175,7 +230,7 @@ func (h *AgentHandlers) Prompt(c *gin.Context) {
 			Project:   projectName,
 			ProjectID: projectUUID.String(),
 			UserName:  userName,
-			Directory: req.Directory,
+			Directory: directory,
 		})
 		if err != nil {
 			slog.Error("agent session failed", "project", projectName, "error", err)
@@ -184,8 +239,27 @@ func (h *AgentHandlers) Prompt(c *gin.Context) {
 		}
 		sessionID = session.ID
 		title = session.Title
-	} else if stored, err := h.agentQueries().GetAgentSession(c.Request.Context(), sessionID); err == nil {
+	} else {
+		stored, err := h.agentQueries().GetAgentSessionForProject(c.Request.Context(), agentadaptor.GetAgentSessionForProjectParams{
+			ID:        sessionID,
+			ProjectID: projectUUID,
+		})
+		if err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				c.JSON(http.StatusNotFound, gin.H{"error": "session not found"})
+				return
+			}
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to load session"})
+			return
+		}
+		if !h.sessionVisibleToUser(c, stored) {
+			c.JSON(http.StatusNotFound, gin.H{"error": "session not found"})
+			return
+		}
 		title = stored.Title
+		if strings.TrimSpace(stored.Directory) != "" {
+			directory = stored.Directory
+		}
 	}
 	if title == "" {
 		title = fmt.Sprintf("%s · %s", projectName, userName)
@@ -443,12 +517,22 @@ func (h *AgentHandlers) Chat(c *gin.Context) {
 		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "agent history store is not configured"})
 		return
 	}
+	projectID, ok := h.activeProject(c)
+	if !ok {
+		return
+	}
+	if !h.authorizeProject(c, projectID) {
+		return
+	}
 	chatID, err := parseUUIDHex(c.Param("id"))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid chat id"})
 		return
 	}
-	chat, err := h.agentQueries().GetAgentChat(c.Request.Context(), chatID)
+	chat, err := h.agentQueries().GetAgentChatForProject(c.Request.Context(), agentadaptor.GetAgentChatForProjectParams{
+		ID:        chatID,
+		ProjectID: projectID,
+	})
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			c.JSON(http.StatusNotFound, gin.H{"error": "chat not found"})
@@ -457,7 +541,7 @@ func (h *AgentHandlers) Chat(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to load chat"})
 		return
 	}
-	if !h.authorizeProject(c, chat.ProjectID) {
+	if _, ok := h.loadScopedSession(c, projectID, chat.SessionID); !ok {
 		return
 	}
 
@@ -500,17 +584,12 @@ func (h *AgentHandlers) History(c *gin.Context) {
 		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "agent history store is not configured"})
 		return
 	}
-	sessionID := c.Param("id")
-	session, err := h.agentQueries().GetAgentSession(c.Request.Context(), sessionID)
-	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			c.JSON(http.StatusNotFound, gin.H{"error": "session not found"})
-			return
-		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to load session"})
+	projectID, ok := h.activeProject(c)
+	if !ok {
 		return
 	}
-	if !h.authorizeProject(c, session.ProjectID) {
+	sessionID := c.Param("id")
+	if _, ok := h.loadScopedSession(c, projectID, sessionID); !ok {
 		return
 	}
 	messages, err := h.agentQueries().ListAgentMessages(c.Request.Context(), sessionID)
@@ -544,6 +623,7 @@ func (h *AgentHandlers) History(c *gin.Context) {
 	var chatResponse any
 	if chats, err := h.agentQueries().ListAgentChatsForSession(c.Request.Context(), agentadaptor.ListAgentChatsForSessionParams{
 		SessionID: sessionID,
+		ProjectID: projectID,
 		Limit:     1,
 	}); err == nil && len(chats) > 0 {
 		chat := chats[0]
@@ -573,18 +653,43 @@ func (h *AgentHandlers) History(c *gin.Context) {
 	})
 }
 
-// Sessions lists conversations known to the agent server.
+// Sessions lists conversations for the active project and current user.
 func (h *AgentHandlers) Sessions(c *gin.Context) {
 	if !h.available() {
 		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "agent is not configured; deploy the opencode service"})
 		return
+	}
+	if !h.historyAvailable() {
+		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "agent history store is not configured"})
+		return
+	}
+	projectUUID := c.MustGet("projectUUID").(pgtype.UUID)
+	userID := c.MustGet("userID").([]byte)
+	stored, err := h.agentQueries().ListAgentSessionsForProject(c.Request.Context(), agentadaptor.ListAgentSessionsForProjectParams{
+		ProjectID: projectUUID,
+		UserID:    userID,
+		RowLimit:  500,
+	})
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to load sessions"})
+		return
+	}
+	allowed := make(map[string]struct{}, len(stored))
+	for _, session := range stored {
+		allowed[session.ID] = struct{}{}
 	}
 	sessions, err := h.state.Agent.Sessions(c.Request.Context())
 	if err != nil {
 		c.JSON(http.StatusBadGateway, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, sessions)
+	scoped := make([]agent.Session, 0, len(sessions))
+	for _, session := range sessions {
+		if _, ok := allowed[session.ID]; ok {
+			scoped = append(scoped, session)
+		}
+	}
+	c.JSON(http.StatusOK, scoped)
 }
 
 // CreateSession starts a new conversation for the current project.
@@ -594,29 +699,25 @@ func (h *AgentHandlers) CreateSession(c *gin.Context) {
 		return
 	}
 	var req struct {
-		Title     string `json:"title"`
-		Directory string `json:"directory"`
+		Title string `json:"title"`
 	}
 	_ = c.ShouldBindJSON(&req)
 	projectUUID := c.MustGet("projectUUID").(pgtype.UUID)
 	projectName := c.MustGet("projectName").(string)
 	userName := c.GetString("userName")
+	directory := defaultAgentDirectory
 	session, err := h.state.Agent.CreateSession(c.Request.Context(), agent.SessionRequest{
 		Title:     req.Title,
 		Project:   projectName,
 		ProjectID: projectUUID.String(),
 		UserName:  userName,
-		Directory: req.Directory,
+		Directory: directory,
 	})
 	if err != nil {
 		c.JSON(http.StatusBadGateway, gin.H{"error": err.Error()})
 		return
 	}
 	if h.historyAvailable() {
-		directory := strings.TrimSpace(req.Directory)
-		if directory == "" {
-			directory = "/workspace"
-		}
 		if _, err := h.agentQueries().UpsertAgentSession(c.Request.Context(), agentadaptor.UpsertAgentSessionParams{
 			ID:        session.ID,
 			ProjectID: projectUUID,
@@ -637,13 +738,12 @@ func (h *AgentHandlers) Messages(c *gin.Context) {
 		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "agent is not configured; deploy the opencode service"})
 		return
 	}
-	sessionID := c.Param("id")
-	session, err := h.agentQueries().GetAgentSession(c.Request.Context(), sessionID)
-	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "session not found"})
+	projectID, ok := h.activeProject(c)
+	if !ok {
 		return
 	}
-	if !h.authorizeProject(c, session.ProjectID) {
+	sessionID := c.Param("id")
+	if _, ok := h.loadScopedSession(c, projectID, sessionID); !ok {
 		return
 	}
 	messages, err := h.state.Agent.Messages(c.Request.Context(), sessionID)
@@ -654,14 +754,31 @@ func (h *AgentHandlers) Messages(c *gin.Context) {
 	c.JSON(http.StatusOK, messages)
 }
 
-// DeleteSession removes a conversation.
+// DeleteSession removes a conversation owned by the active project and user.
 func (h *AgentHandlers) DeleteSession(c *gin.Context) {
 	if !h.available() {
 		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "agent is not configured; deploy the opencode service"})
 		return
 	}
-	if err := h.state.Agent.DeleteSession(c.Request.Context(), c.Param("id")); err != nil {
+	if !h.historyAvailable() {
+		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "agent history store is not configured"})
+		return
+	}
+	projectUUID := c.MustGet("projectUUID").(pgtype.UUID)
+	sessionID := c.Param("id")
+	if _, ok := h.loadScopedSession(c, projectUUID, sessionID); !ok {
+		return
+	}
+	if err := h.state.Agent.DeleteSession(c.Request.Context(), sessionID); err != nil {
 		c.JSON(http.StatusBadGateway, gin.H{"error": err.Error()})
+		return
+	}
+	if err := h.agentQueries().DeleteAgentSession(c.Request.Context(), agentadaptor.DeleteAgentSessionParams{
+		ID:        sessionID,
+		ProjectID: projectUUID,
+	}); err != nil {
+		slog.Error("agent session delete failed", "project", c.MustGet("projectName").(string), "session", sessionID, "error", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to delete agent session"})
 		return
 	}
 	c.Status(http.StatusNoContent)

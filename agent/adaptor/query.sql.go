@@ -45,6 +45,22 @@ func (q *Queries) CreateAgentChat(ctx context.Context, arg CreateAgentChatParams
 	return i, err
 }
 
+const deleteAgentSession = `-- name: DeleteAgentSession :exec
+DELETE FROM agent_sessions
+WHERE id = $1
+  AND project_id = $2
+`
+
+type DeleteAgentSessionParams struct {
+	ID        string
+	ProjectID pgtype.UUID
+}
+
+func (q *Queries) DeleteAgentSession(ctx context.Context, arg DeleteAgentSessionParams) error {
+	_, err := q.db.Exec(ctx, deleteAgentSession, arg.ID, arg.ProjectID)
+	return err
+}
+
 const finishAgentChat = `-- name: FinishAgentChat :one
 UPDATE agent_chats
 SET status = $2,
@@ -120,6 +136,40 @@ func (q *Queries) GetAgentChat(ctx context.Context, id pgtype.UUID) (AgentChat, 
 	return i, err
 }
 
+const getAgentChatForProject = `-- name: GetAgentChatForProject :one
+SELECT id, session_id, project_id, status, prompt, reply, error, tool_calls, functions, latest_function_id, latest_function_name, last_synced_at, started_at, finished_at
+FROM agent_chats
+WHERE id = $1
+  AND project_id = $2
+`
+
+type GetAgentChatForProjectParams struct {
+	ID        pgtype.UUID
+	ProjectID pgtype.UUID
+}
+
+func (q *Queries) GetAgentChatForProject(ctx context.Context, arg GetAgentChatForProjectParams) (AgentChat, error) {
+	row := q.db.QueryRow(ctx, getAgentChatForProject, arg.ID, arg.ProjectID)
+	var i AgentChat
+	err := row.Scan(
+		&i.ID,
+		&i.SessionID,
+		&i.ProjectID,
+		&i.Status,
+		&i.Prompt,
+		&i.Reply,
+		&i.Error,
+		&i.ToolCalls,
+		&i.Functions,
+		&i.LatestFunctionID,
+		&i.LatestFunctionName,
+		&i.LastSyncedAt,
+		&i.StartedAt,
+		&i.FinishedAt,
+	)
+	return i, err
+}
+
 const getAgentSession = `-- name: GetAgentSession :one
 SELECT id, project_id, user_id, title, directory, model, provider, created_at, updated_at
 FROM agent_sessions
@@ -143,21 +193,52 @@ func (q *Queries) GetAgentSession(ctx context.Context, id string) (AgentSession,
 	return i, err
 }
 
+const getAgentSessionForProject = `-- name: GetAgentSessionForProject :one
+SELECT id, project_id, user_id, title, directory, model, provider, created_at, updated_at
+FROM agent_sessions
+WHERE id = $1
+  AND project_id = $2
+`
+
+type GetAgentSessionForProjectParams struct {
+	ID        string
+	ProjectID pgtype.UUID
+}
+
+func (q *Queries) GetAgentSessionForProject(ctx context.Context, arg GetAgentSessionForProjectParams) (AgentSession, error) {
+	row := q.db.QueryRow(ctx, getAgentSessionForProject, arg.ID, arg.ProjectID)
+	var i AgentSession
+	err := row.Scan(
+		&i.ID,
+		&i.ProjectID,
+		&i.UserID,
+		&i.Title,
+		&i.Directory,
+		&i.Model,
+		&i.Provider,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const listAgentChatsForSession = `-- name: ListAgentChatsForSession :many
 SELECT id, session_id, project_id, status, prompt, reply, error, tool_calls, functions, latest_function_id, latest_function_name, last_synced_at, started_at, finished_at
 FROM agent_chats
 WHERE session_id = $1
+  AND project_id = $2
 ORDER BY started_at DESC
-LIMIT $2
+LIMIT $3
 `
 
 type ListAgentChatsForSessionParams struct {
 	SessionID string
+	ProjectID pgtype.UUID
 	Limit     int32
 }
 
 func (q *Queries) ListAgentChatsForSession(ctx context.Context, arg ListAgentChatsForSessionParams) ([]AgentChat, error) {
-	rows, err := q.db.Query(ctx, listAgentChatsForSession, arg.SessionID, arg.Limit)
+	rows, err := q.db.Query(ctx, listAgentChatsForSession, arg.SessionID, arg.ProjectID, arg.Limit)
 	if err != nil {
 		return nil, err
 	}
@@ -472,6 +553,7 @@ ON CONFLICT (id) DO UPDATE SET
     model = EXCLUDED.model,
     provider = EXCLUDED.provider,
     updated_at = now()
+WHERE agent_sessions.project_id = EXCLUDED.project_id
 RETURNING id, project_id, user_id, title, directory, model, provider, created_at, updated_at
 `
 

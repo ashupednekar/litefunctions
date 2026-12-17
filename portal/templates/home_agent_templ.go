@@ -48,20 +48,33 @@ func HomeAgentContent(data HomeAgentData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\" hidden></div><div class=\"z-panel z-gcp-projects\"><div class=\"z-panel-header\"><span class=\"z-panel-title\">Projects</span> <span class=\"z-badge z-badge-muted\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\" data-project-id=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var3 string
-		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(len(data.Projects)))
+		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(data.ActiveProjectID)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 13, Col: 65}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 8, Col: 96}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</span><div class=\"z-panel-actions\"><div class=\"z-search z-gcp-project-search\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "\" hidden></div><div class=\"z-panel z-gcp-projects\"><div class=\"z-panel-header\"><span class=\"z-panel-title\">Projects</span> <span class=\"z-badge z-badge-muted\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var4 string
+		templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(len(data.Projects)))
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 13, Col: 65}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</span><div class=\"z-panel-actions\"><div class=\"z-search z-gcp-project-search\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -69,12 +82,12 @@ func HomeAgentContent(data HomeAgentData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<input id=\"home-project-filter\" class=\"z-input\" type=\"search\" placeholder=\"Filter projects\" oninput=\"homeFilterProjects(this.value)\"></div></div></div><div class=\"z-panel-body tight\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<input id=\"home-project-filter\" class=\"z-input\" type=\"search\" placeholder=\"Filter projects\" oninput=\"homeFilterProjects(this.value)\"></div></div></div><div class=\"z-panel-body tight\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(data.Projects) == 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<div class=\"z-empty\"><div class=\"z-empty-icon\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<div class=\"z-empty\"><div class=\"z-empty-icon\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -82,18 +95,18 @@ func HomeAgentContent(data HomeAgentData) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</div><div class=\"z-empty-title\">No projects yet</div><div class=\"z-empty-sub\">Create a project to provision its repository and start building with the agent.</div><button class=\"z-btn z-btn-primary z-btn-sm\" onclick=\"homeOpenProjectModal()\">Create project</button></div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "</div><div class=\"z-empty-title\">No projects yet</div><div class=\"z-empty-sub\">Create a project to provision its repository and start building with the agent.</div><button class=\"z-btn z-btn-primary z-btn-sm\" onclick=\"homeOpenProjectModal()\">Create project</button></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<div class=\"z-gcp-project-head\"><span>Project name</span> <span>Project ID</span> <span>Role</span> <span>Status</span> <span></span></div><div id=\"home-project-list\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<div class=\"z-gcp-project-head\"><span>Project name</span> <span>Project ID</span> <span>Role</span> <span>Status</span> <span></span></div><div id=\"home-project-list\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			for _, p := range data.Projects {
-				var templ_7745c5c3_Var4 = []any{"z-gcp-project-row", templ.KV("active", data.ActiveProjectID == p.ID)}
-				templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_Buffer, templ_7745c5c3_Var4...)
+				var templ_7745c5c3_Var5 = []any{"z-gcp-project-row", templ.KV("active", data.ActiveProjectID == p.ID)}
+				templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_Buffer, templ_7745c5c3_Var5...)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -101,211 +114,211 @@ func HomeAgentContent(data HomeAgentData) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<button class=\"")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var5 string
-				templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(templ.CSSClasses(templ_7745c5c3_Var4).String())
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 1, Col: 0}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "\" data-project-name=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<button class=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var6 string
-				templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(p.Name)
+				templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(templ.CSSClasses(templ_7745c5c3_Var5).String())
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 41, Col: 33}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 1, Col: 0}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "\" onclick=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "\" data-project-name=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var7 templ.ComponentScript = templ.JSFuncCall("homeSelectProject", p.ID)
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var7.Call)
+				var templ_7745c5c3_Var7 string
+				templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(p.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 41, Col: 33}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "\"><span class=\"z-gcp-project-main\"><span class=\"z-project-avatar\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "\" onclick=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var8 string
-				templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(projectInitial(p.Name))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 45, Col: 63}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
+				var templ_7745c5c3_Var8 templ.ComponentScript = templ.JSFuncCall("homeSelectProject", p.ID)
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var8.Call)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "</span> <span class=\"z-gcp-project-name\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "\"><span class=\"z-gcp-project-main\"><span class=\"z-project-avatar\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var9 string
-				templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(p.Name)
+				templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(projectInitial(p.Name))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 46, Col: 49}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 45, Col: 63}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</span></span> <span class=\"z-gcp-project-id\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</span> <span class=\"z-gcp-project-name\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var10 string
-				templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(p.ID)
+				templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(p.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 48, Col: 44}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 46, Col: 49}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "</span> <span class=\"z-badge z-badge-muted\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "</span></span> <span class=\"z-gcp-project-id\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var11 string
-				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(p.Role)
+				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(p.ID)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 49, Col: 51}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 48, Col: 44}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</span> <span>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</span> <span class=\"z-badge z-badge-muted\">")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var12 string
+				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(p.Role)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 49, Col: 51}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</span> <span>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				if data.ActiveProjectID == p.ID {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<span class=\"z-badge z-badge-green\"><span class=\"z-dot z-dot-green\"></span> active</span>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<span class=\"z-badge z-badge-green\"><span class=\"z-dot z-dot-green\"></span> active</span>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				} else {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<span class=\"z-badge z-badge-muted\">idle</span>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "<span class=\"z-badge z-badge-muted\">idle</span>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "</span> <span class=\"z-gcp-project-action\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "</span> <span class=\"z-gcp-project-action\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				if data.ActiveProjectID == p.ID {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Open")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "Open")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				} else {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "Select")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "Select")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "</span></button>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</span></button>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</div></div><div class=\"z-home-layout\" style=\"margin-top:14px\"><aside style=\"display:flex;flex-direction:column;gap:14px\"><div class=\"z-panel z-gcp-project-info\"><div class=\"z-panel-header\"><span class=\"z-panel-title\">Project info</span> ")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</div></div><div class=\"z-home-layout\" style=\"margin-top:14px\"><aside style=\"display:flex;flex-direction:column;gap:14px\"><div class=\"z-panel z-gcp-project-info\"><div class=\"z-panel-header\"><span class=\"z-panel-title\">Project info</span> ")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if data.ActiveProjectID != "" {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<span class=\"z-badge z-badge-green\" style=\"margin-left:auto\">active</span>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<span class=\"z-badge z-badge-green\" style=\"margin-left:auto\">active</span>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "</div><div class=\"z-panel-body\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "</div><div class=\"z-panel-body\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if data.ActiveProjectID == "" {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<div class=\"z-help\">Select a project above to see its details.</div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<div class=\"z-help\">Select a project above to see its details.</div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<dl class=\"z-kv\"><dt>Name</dt><dd>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			var templ_7745c5c3_Var12 string
-			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(projectLabel(data.ActiveProject))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 86, Col: 45}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "</dd><dt>ID</dt><dd title=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<dl class=\"z-kv\"><dt>Name</dt><dd>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var13 string
-			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(data.ActiveProjectID)
+			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(projectLabel(data.ActiveProject))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 88, Col: 39}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 86, Col: 45}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "</dd><dt>ID</dt><dd title=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var14 string
 			templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(data.ActiveProjectID)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 88, Col: 64}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 88, Col: 39}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "</dd><dt>Role</dt><dd>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var15 string
-			templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(projectRole(data.Role))
+			templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(data.ActiveProjectID)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 90, Col: 35}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 88, Col: 64}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "</dd></dl>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "</dd><dt>Role</dt><dd>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var16 string
+			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(projectRole(data.Role))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 90, Col: 35}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "</dd></dl>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "</div></div><div class=\"z-panel\"><div class=\"z-panel-header\"><span class=\"z-panel-title\">Sessions</span> <button class=\"z-btn z-btn-sm z-btn-ghost\" onclick=\"homeNewSession()\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "</div></div><div class=\"z-panel\"><div class=\"z-panel-header\"><span class=\"z-panel-title\">Sessions</span> <button class=\"z-btn z-btn-sm z-btn-ghost\" onclick=\"homeNewSession()\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -313,17 +326,17 @@ func HomeAgentContent(data HomeAgentData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "New</button></div><div id=\"home-session-list\" class=\"z-panel-body\" style=\"display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "New</button></div><div id=\"home-session-list\" class=\"z-panel-body\" style=\"display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if data.ActiveProject == "" {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<div class=\"z-help\">Select a project to see its sessions.</div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<div class=\"z-help\">Select a project to see its sessions.</div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(data.Sessions) == 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<div class=\"z-help\">No sessions yet. Start the conversation to create one.</div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<div class=\"z-help\">No sessions yet. Start the conversation to create one.</div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -333,97 +346,97 @@ func HomeAgentContent(data HomeAgentData) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<button class=\"z-session-item\" data-session-id=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<button class=\"z-session-item\" data-session-id=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var16 string
-				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(session.ID)
+				var templ_7745c5c3_Var17 string
+				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(session.ID)
 				if templ_7745c5c3_Err != nil {
 					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 108, Col: 66}
 				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "\" onclick=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "\" onclick=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var17 templ.ComponentScript = templ.JSFuncCall("homeLoadSession", session.ID)
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var17.Call)
+				var templ_7745c5c3_Var18 templ.ComponentScript = templ.JSFuncCall("homeLoadSession", session.ID)
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var18.Call)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "\"><span style=\"display:flex;align-items:center;gap:6px\"><span class=\"z-list-title\" style=\"flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap\">")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var18 string
-				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(session.Title)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 110, Col: 136}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "</span> <span class=\"z-mono\" style=\"font-size:9px;color:var(--text-4);white-space:nowrap\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "\"><span style=\"display:flex;align-items:center;gap:6px\"><span class=\"z-list-title\" style=\"flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var19 string
-				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(session.Updated)
+				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(session.Title)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 111, Col: 108}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 110, Col: 136}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "</span></span> ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "</span> <span class=\"z-mono\" style=\"font-size:9px;color:var(--text-4);white-space:nowrap\">")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var20 string
+				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(session.Updated)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 111, Col: 108}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "</span></span> ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				if session.Preview != "" {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<span class=\"z-list-sub\" style=\"overflow:hidden;text-overflow:ellipsis;white-space:nowrap\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<span class=\"z-list-sub\" style=\"overflow:hidden;text-overflow:ellipsis;white-space:nowrap\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					var templ_7745c5c3_Var20 string
-					templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(session.Preview)
+					var templ_7745c5c3_Var21 string
+					templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(session.Preview)
 					if templ_7745c5c3_Err != nil {
 						return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 114, Col: 117}
 					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "</span>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "</span>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "</button>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</button>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</div></div></aside><main style=\"display:flex;flex-direction:column;gap:14px;min-width:0\"><div class=\"z-panel\" style=\"display:flex;flex-direction:column;min-height:540px\"><div class=\"z-panel-header\"><span class=\"z-panel-title\">Agent</span> <span id=\"home-agent-status\" class=\"z-badge z-badge-muted\">ready</span> <span class=\"z-panel-sub\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "</div></div></aside><main style=\"display:flex;flex-direction:column;gap:14px;min-width:0\"><div class=\"z-panel\" style=\"display:flex;flex-direction:column;min-height:540px\"><div class=\"z-panel-header\"><span class=\"z-panel-title\">Agent</span> <span id=\"home-agent-status\" class=\"z-badge z-badge-muted\">ready</span> <span class=\"z-panel-sub\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		var templ_7745c5c3_Var21 string
-		templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(projectLabel(data.ActiveProject))
+		var templ_7745c5c3_Var22 string
+		templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(projectLabel(data.ActiveProject))
 		if templ_7745c5c3_Err != nil {
 			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/home_agent.templ`, Line: 128, Col: 65}
 		}
-		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "</span></div><div id=\"home-agent-conversation\" class=\"z-chat-stream z-panel-body\" style=\"flex:1;gap:18px;min-height:360px;max-height:520px;overflow-y:auto\"><div class=\"z-chat-empty\"><div class=\"z-chat-empty-title\">What are we building?</div><div class=\"z-help\">Describe a change and the agent will inspect the repo, edit files, run tools, and show the result here.</div></div></div><div class=\"z-panel-body\" style=\"border-top:1px solid var(--border);padding-top:10px\"><div class=\"z-composer\"><textarea id=\"home-agent-prompt\" placeholder=\"e.g. Build an order workflow with Go micro-functions, async NATS workers, and a Python UI…\"></textarea><div class=\"z-composer-bar\"><span class=\"z-badge z-badge-muted\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "</span></div><div id=\"home-agent-conversation\" class=\"z-chat-stream z-panel-body\" style=\"flex:1;gap:18px;min-height:360px;max-height:520px;overflow-y:auto\"><div class=\"z-chat-empty\"><div class=\"z-chat-empty-title\">What are we building?</div><div class=\"z-help\">Describe a change and the agent will inspect the repo, edit files, run tools, and show the result here.</div></div></div><div class=\"z-panel-body\" style=\"border-top:1px solid var(--border);padding-top:10px\"><div class=\"z-composer\"><textarea id=\"home-agent-prompt\" placeholder=\"e.g. Build an order workflow with Go micro-functions, async NATS workers, and a Python UI…\"></textarea><div class=\"z-composer-bar\"><span class=\"z-badge z-badge-muted\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -431,7 +444,7 @@ func HomeAgentContent(data HomeAgentData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "project repo</span> <span class=\"z-badge z-badge-muted\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "project repo</span> <span class=\"z-badge z-badge-muted\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -439,17 +452,17 @@ func HomeAgentContent(data HomeAgentData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "MCP tools</span> <span style=\"margin-left:auto\" class=\"z-mono z-faint\">⌘↵</span></div></div><div style=\"display:flex;align-items:center;gap:8px;margin-top:9px\"><button id=\"home-agent-send\" class=\"z-btn z-btn-primary\" onclick=\"homeAgentPrompt(document.getElementById('home-agent-prompt').value)\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "MCP tools</span> <span style=\"margin-left:auto\" class=\"z-mono z-faint\">⌘↵</span></div></div><div style=\"display:flex;align-items:center;gap:8px;margin-top:9px\"><button id=\"home-agent-send\" class=\"z-btn z-btn-primary\" onclick=\"homeAgentPrompt(document.getElementById('home-agent-prompt').value)\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if data.ActiveProject == "" {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, " disabled")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, " disabled")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, ">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, ">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -457,7 +470,7 @@ func HomeAgentContent(data HomeAgentData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "Send to agent</button> <span class=\"z-help\" style=\"margin:0\">Go micro-functions · async NATS workers · Python/TypeScript UI</span></div></div></div><div id=\"home-agent-build-panel\" class=\"z-panel\" hidden><div class=\"z-panel-header\"><span class=\"z-panel-title\">Build logs</span> <span id=\"home-agent-build-status\" class=\"z-badge z-badge-muted\">idle</span> <span id=\"home-agent-build-target\" class=\"z-panel-sub\"></span><div class=\"z-panel-actions\"><a id=\"home-agent-build-open\" class=\"z-btn z-btn-sm\" href=\"#\" target=\"_blank\" rel=\"noopener\">Open full view</a></div></div><div id=\"home-agent-build-logs\" class=\"z-panel-body\" style=\"font-family:var(--mono);font-size:10.5px;line-height:1.5;max-height:280px;overflow:auto;white-space:pre-wrap\"></div></div></main></div><div id=\"home-project-modal\" class=\"z-modal-backdrop\" onclick=\"homeCloseProjectModal()\"><div class=\"z-modal\" onclick=\"event.stopPropagation()\"><div class=\"z-modal-header\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "Send to agent</button> <span class=\"z-help\" style=\"margin:0\">Go micro-functions · async NATS workers · Python/TypeScript UI</span></div></div></div><div id=\"home-agent-build-panel\" class=\"z-panel\" hidden><div class=\"z-panel-header\"><span class=\"z-panel-title\">Build logs</span> <span id=\"home-agent-build-status\" class=\"z-badge z-badge-muted\">idle</span> <span id=\"home-agent-build-target\" class=\"z-panel-sub\"></span><div class=\"z-panel-actions\"><a id=\"home-agent-build-open\" class=\"z-btn z-btn-sm\" href=\"#\" target=\"_blank\" rel=\"noopener\">Open full view</a></div></div><div id=\"home-agent-build-logs\" class=\"z-panel-body\" style=\"font-family:var(--mono);font-size:10.5px;line-height:1.5;max-height:280px;overflow:auto;white-space:pre-wrap\"></div></div></main></div><div id=\"home-project-modal\" class=\"z-modal-backdrop\" onclick=\"homeCloseProjectModal()\"><div class=\"z-modal\" onclick=\"event.stopPropagation()\"><div class=\"z-modal-header\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -465,7 +478,7 @@ func HomeAgentContent(data HomeAgentData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<span class=\"z-modal-title\">Create project</span> <button class=\"z-icon-btn\" style=\"margin-left:auto\" onclick=\"homeCloseProjectModal()\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<span class=\"z-modal-title\">Create project</span> <button class=\"z-icon-btn\" style=\"margin-left:auto\" onclick=\"homeCloseProjectModal()\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -473,7 +486,7 @@ func HomeAgentContent(data HomeAgentData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "</button></div><div class=\"z-modal-body\"><div class=\"z-field\"><label class=\"z-label\" for=\"home-new-project-name\">Project name</label> <input id=\"home-new-project-name\" class=\"z-input\" placeholder=\"orders-platform\" onkeydown=\"if(event.key==='Enter'){homeCreateProject()}\"> <span class=\"z-help\">A Git repository and build workflow are provisioned for the project.</span></div></div><div class=\"z-modal-foot\"><button class=\"z-btn\" onclick=\"homeCloseProjectModal()\">Cancel</button> <button class=\"z-btn z-btn-primary\" onclick=\"homeCreateProject()\">Create project</button></div></div></div><script>\n\t\tlet homeBuildSource = null;\n\n\t\tfunction homeSessionKey() {\n\t\t\tconst el = document.getElementById(\"home-agent\");\n\t\t\treturn \"lws_agent_session:\" + ((el && el.dataset.project) || \"project\");\n\t\t}\n\n\t\tfunction homeNewSession() {\n\t\t\ttry { localStorage.removeItem(homeSessionKey()); } catch (err) { /* ignore */ }\n\t\t\tconst conversation = document.getElementById(\"home-agent-conversation\");\n\t\t\tif (conversation) {\n\t\t\t\tconversation.innerHTML = \"\";\n\t\t\t\tconst empty = document.createElement(\"div\");\n\t\t\t\tempty.className = \"z-chat-empty\";\n\t\t\t\tconst title = document.createElement(\"div\");\n\t\t\t\ttitle.className = \"z-chat-empty-title\";\n\t\t\t\ttitle.textContent = \"What are we building?\";\n\t\t\t\tconst sub = document.createElement(\"div\");\n\t\t\t\tsub.className = \"z-help\";\n\t\t\t\tsub.textContent = \"Describe a change and the agent will inspect the repo, edit files, run tools, and show the result here.\";\n\t\t\t\tempty.appendChild(title);\n\t\t\t\tempty.appendChild(sub);\n\t\t\t\tconversation.appendChild(empty);\n\t\t\t}\n\t\t\tdocument.querySelectorAll(\".z-session-item.active\").forEach(el => el.classList.remove(\"active\"));\n\t\t}\n\n\t\tfunction homeAppendMessage(role, text) {\n\t\t\tconst conversation = document.getElementById(\"home-agent-conversation\");\n\t\t\tif (!conversation) return null;\n\t\t\tconversation.querySelector(\".z-chat-empty\")?.remove();\n\t\t\tconst row = document.createElement(\"div\");\n\t\t\trow.className = \"z-chat-msg \" + role;\n\t\t\tconst meta = document.createElement(\"div\");\n\t\t\tmeta.className = \"z-chat-meta\";\n\t\t\tconst who = document.createElement(\"span\");\n\t\t\twho.className = \"z-chat-role\";\n\t\t\twho.textContent = role === \"assistant\" ? \"opencode\" : \"you\";\n\t\t\tmeta.appendChild(who);\n\t\t\tconst body = document.createElement(\"div\");\n\t\t\tbody.className = \"z-chat-body\";\n\t\t\tbody.textContent = text;\n\t\t\trow.appendChild(meta);\n\t\t\trow.appendChild(body);\n\t\t\tconversation.appendChild(row);\n\t\t\tconversation.scrollTop = conversation.scrollHeight;\n\t\t\treturn body;\n\t\t}\n\n\t\tfunction homeStoredText(role, text) {\n\t\t\tif (role === \"user\") {\n\t\t\t\tconst marker = \"User request:\";\n\t\t\t\tconst idx = text.indexOf(marker);\n\t\t\t\tif (idx >= 0) return text.slice(idx + marker.length).trim();\n\t\t\t}\n\t\t\treturn text;\n\t\t}\n\n\t\tasync function homeHydrateSession(id) {\n\t\t\tif (!id) return;\n\t\t\ttry {\n\t\t\t\tconst res = await fetch(\"/api/agent/sessions/\" + encodeURIComponent(id) + \"/history/\");\n\t\t\t\tif (!res.ok) return;\n\t\t\t\tconst data = await res.json();\n\t\t\t\tconst messages = (data.messages || []).filter(m => m.text && (m.role === \"user\" || m.role === \"assistant\"));\n\t\t\t\tconst calls = data.tool_calls || [];\n\t\t\t\tif (!messages.length && !calls.length) return;\n\t\t\t\tconst conversation = document.getElementById(\"home-agent-conversation\");\n\t\t\t\tconversation.innerHTML = \"\";\n\t\t\t\tconst byMessage = new Map();\n\t\t\t\tcalls.forEach(call => {\n\t\t\t\t\tconst key = call.message_id || \"\";\n\t\t\t\t\tif (!byMessage.has(key)) byMessage.set(key, []);\n\t\t\t\t\tbyMessage.get(key).push(call);\n\t\t\t\t});\n\t\t\t\tmessages.forEach(m => {\n\t\t\t\t\tconst body = homeAppendMessage(m.role, homeStoredText(m.role, m.text));\n\t\t\t\t\tconst list = byMessage.get(m.id);\n\t\t\t\t\tif (list && list.length) {\n\t\t\t\t\t\twindow.setAgentToolCalls(body.closest(\".z-chat-msg\"), list);\n\t\t\t\t\t\tbyMessage.delete(m.id);\n\t\t\t\t\t}\n\t\t\t\t});\n\t\t\t\tconst leftovers = [];\n\t\t\t\tbyMessage.forEach(list => leftovers.push(...list));\n\t\t\t\tif (leftovers.length) {\n\t\t\t\t\tconst last = conversation.lastElementChild;\n\t\t\t\t\tif (last) window.setAgentToolCalls(last, leftovers);\n\t\t\t\t}\n\t\t\t\tconst chat = data.chat;\n\t\t\t\tif (chat) {\n\t\t\t\t\tconst hasReply = messages.some(m => m.role === \"assistant\" && (m.text || \"\").trim());\n\t\t\t\t\tif (chat.status === \"failed\") {\n\t\t\t\t\t\thomeAppendMessage(\"assistant\", \"Run failed: \" + (chat.error || \"unknown error\"));\n\t\t\t\t\t} else if (chat.status === \"running\") {\n\t\t\t\t\t\thomeAppendMessage(\"assistant\", \"Run still in progress…\");\n\t\t\t\t\t} else if (chat.status === \"completed\" && chat.reply && !hasReply) {\n\t\t\t\t\t\thomeAppendMessage(\"assistant\", chat.reply);\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tconversation.scrollTop = conversation.scrollHeight;\n\t\t\t} catch (err) { /* ignore */ }\n\t\t}\n\n\t\tfunction homeEnsureSession(id, title, preview) {\n\t\t\tconst list = document.getElementById(\"home-session-list\");\n\t\t\tif (!list || !id) return;\n\t\t\tlet item = list.querySelector('[data-session-id=\"' + CSS.escape(id) + '\"]');\n\t\t\tif (!item) {\n\t\t\t\tlist.querySelector(\".z-help\")?.remove();\n\t\t\t\titem = document.createElement(\"button\");\n\t\t\t\titem.className = \"z-session-item\";\n\t\t\t\titem.dataset.sessionId = id;\n\t\t\t\titem.onclick = () => homeLoadSession(id);\n\t\t\t\tconst head = document.createElement(\"span\");\n\t\t\t\thead.style.cssText = \"display:flex;align-items:center;gap:6px\";\n\t\t\t\tconst name = document.createElement(\"span\");\n\t\t\t\tname.className = \"z-list-title\";\n\t\t\t\tname.style.cssText = \"flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap\";\n\t\t\t\tname.textContent = title || \"Session\";\n\t\t\t\tconst when = document.createElement(\"span\");\n\t\t\t\twhen.className = \"z-mono\";\n\t\t\t\twhen.style.cssText = \"font-size:9px;color:var(--text-4);white-space:nowrap\";\n\t\t\t\twhen.textContent = \"now\";\n\t\t\t\thead.appendChild(name);\n\t\t\t\thead.appendChild(when);\n\t\t\t\tconst body = document.createElement(\"span\");\n\t\t\t\tbody.className = \"z-list-sub\";\n\t\t\t\tbody.style.cssText = \"overflow:hidden;text-overflow:ellipsis;white-space:nowrap\";\n\t\t\t\tbody.textContent = preview || \"No messages yet\";\n\t\t\t\titem.appendChild(head);\n\t\t\t\titem.appendChild(body);\n\t\t\t\tlist.prepend(item);\n\t\t\t}\n\t\t\tlist.querySelectorAll(\".z-session-item\").forEach(el => el.classList.toggle(\"active\", el === item));\n\t\t}\n\n\t\tfunction homeLoadSession(id) {\n\t\t\ttry { localStorage.setItem(homeSessionKey(), id); } catch (err) { /* ignore */ }\n\t\t\tdocument.querySelectorAll(\".z-session-item\").forEach(el => {\n\t\t\t\tel.classList.toggle(\"active\", el.dataset.sessionId === id);\n\t\t\t});\n\t\t\thomeHydrateSession(id);\n\t\t}\n\n\t\tfunction homeOpenBuildLogs(fn) {\n\t\t\tconst panel = document.getElementById(\"home-agent-build-panel\");\n\t\t\tconst logs = document.getElementById(\"home-agent-build-logs\");\n\t\t\tconst status = document.getElementById(\"home-agent-build-status\");\n\t\t\tconst target = document.getElementById(\"home-agent-build-target\");\n\t\t\tconst open = document.getElementById(\"home-agent-build-open\");\n\t\t\tif (!panel || !logs || !fn || !fn.id) return;\n\t\t\tpanel.hidden = false;\n\t\t\ttarget.textContent = fn.name || \"\";\n\t\t\topen.href = \"/functions/?fn=\" + encodeURIComponent(fn.id) + \"&fullscreen=1\";\n\t\t\tif (homeBuildSource) { homeBuildSource.close(); homeBuildSource = null; }\n\t\t\tlogs.innerHTML = \"\";\n\t\t\tstatus.textContent = \"connecting\";\n\t\t\tstatus.className = \"z-badge z-badge-amber\";\n\t\t\thomeBuildSource = new EventSource(\"/api/functions/\" + encodeURIComponent(fn.id) + \"/logs/?source=build&name=\" + encodeURIComponent(fn.name || \"\"));\n\t\t\thomeBuildSource.addEventListener(\"logs\", event => {\n\t\t\t\tlet payload;\n\t\t\t\ttry { payload = JSON.parse(event.data || \"{}\"); } catch (e) { return; }\n\t\t\t\tconst streams = payload.streams || payload.result || (payload.data && payload.data.result) || [];\n\t\t\t\tif (!Array.isArray(streams)) return;\n\t\t\t\tstreams.forEach(stream => {\n\t\t\t\t\t(stream.values || []).forEach(value => {\n\t\t\t\t\t\tif (!Array.isArray(value) || value.length < 2) return;\n\t\t\t\t\t\tconst ms = Number(value[0]) / 1e6;\n\t\t\t\t\t\tconst stamp = isNaN(ms) ? \"\" : new Date(ms).toLocaleTimeString();\n\t\t\t\t\t\tconst line = document.createElement(\"div\");\n\t\t\t\t\t\tline.textContent = (stamp ? stamp + \"  \" : \"\") + String(value[1]);\n\t\t\t\t\t\tlogs.appendChild(line);\n\t\t\t\t\t});\n\t\t\t\t});\n\t\t\t\twhile (logs.childElementCount > 800) logs.removeChild(logs.firstChild);\n\t\t\t\tlogs.scrollTop = logs.scrollHeight;\n\t\t\t\tstatus.textContent = \"live\";\n\t\t\t\tstatus.className = \"z-badge z-badge-green\";\n\t\t\t});\n\t\t\thomeBuildSource.onerror = () => {\n\t\t\t\tstatus.textContent = \"reconnecting\";\n\t\t\t\tstatus.className = \"z-badge z-badge-amber\";\n\t\t\t};\n\t\t}\n\n\t\tasync function homeAgentPrompt(text) {\n\t\t\tconst prompt = (text || \"\").trim();\n\t\t\tif (!prompt) return;\n\t\t\tconst input = document.getElementById(\"home-agent-prompt\");\n\t\t\tconst send = document.getElementById(\"home-agent-send\");\n\t\t\tconst status = document.getElementById(\"home-agent-status\");\n\t\t\tif (input) input.value = \"\";\n\t\t\tif (send) send.disabled = true;\n\t\t\tif (status) { status.textContent = \"working\"; status.className = \"z-badge z-badge-blue\"; }\n\t\t\thomeAppendMessage(\"user\", prompt);\n\t\t\tconst pending = homeAppendMessage(\"assistant\", \"Thinking…\");\n\t\t\tpending.classList.add(\"pending\");\n\t\t\tlet session = \"\";\n\t\t\ttry { session = localStorage.getItem(homeSessionKey()) || \"\"; } catch (err) { /* ignore */ }\n\t\t\ttry {\n\t\t\t\tconst started = await window.startAgentChat(prompt, session);\n\t\t\t\tif (started.session_id) {\n\t\t\t\t\ttry { localStorage.setItem(homeSessionKey(), started.session_id); } catch (err) { /* ignore */ }\n\t\t\t\t\thomeEnsureSession(started.session_id, \"Current session\", prompt);\n\t\t\t\t}\n\t\t\t\tconst chat = await window.pollAgentChat(started.chat_id, data => {\n\t\t\t\t\tpending.textContent = window.agentActivityText(data);\n\t\t\t\t\twindow.setAgentToolCalls(pending.closest(\".z-chat-msg\"), data.tool_calls);\n\t\t\t\t});\n\t\t\t\tpending.classList.remove(\"pending\");\n\t\t\t\twindow.setAgentToolCalls(pending.closest(\".z-chat-msg\"), chat.tool_calls);\n\t\t\t\tif (chat.status === \"completed\") {\n\t\t\t\t\tpending.textContent = chat.reply || \"(the agent returned an empty response)\";\n\t\t\t\t\tif (status) { status.textContent = \"ready\"; status.className = \"z-badge z-badge-green\"; }\n\t\t\t\t} else {\n\t\t\t\t\tpending.classList.add(\"error\");\n\t\t\t\t\tpending.textContent = chat.error || \"The agent chat did not complete.\";\n\t\t\t\t\tif (status) { status.textContent = \"error\"; status.className = \"z-badge z-badge-amber\"; }\n\t\t\t\t}\n\t\t\t\tif (chat.latest_function) homeOpenBuildLogs(chat.latest_function);\n\t\t\t} catch (err) {\n\t\t\t\tpending.classList.remove(\"pending\");\n\t\t\t\tpending.classList.add(\"error\");\n\t\t\t\tpending.textContent = err.message || \"The agent request failed.\";\n\t\t\t\tif (status) { status.textContent = \"error\"; status.className = \"z-badge z-badge-amber\"; }\n\t\t\t} finally {\n\t\t\t\tif (input) input.disabled = false;\n\t\t\t\tif (send) send.disabled = false;\n\t\t\t}\n\t\t}\n\n\t\tfunction homeFilterProjects(query) {\n\t\t\tconst needle = (query || \"\").trim().toLowerCase();\n\t\t\tdocument.querySelectorAll(\"#home-project-list .z-gcp-project-row\").forEach(row => {\n\t\t\t\tconst name = (row.dataset.projectName || row.textContent || \"\").toLowerCase();\n\t\t\t\trow.style.display = (!needle || name.includes(needle)) ? \"\" : \"none\";\n\t\t\t});\n\t\t}\n\n\t\tfunction homeSelectProject(id) {\n\t\t\tdocument.cookie = \"lws_project=\" + id + \"; path=/; SameSite=Lax\";\n\t\t\tlocation.href = \"/\";\n\t\t}\n\n\t\tfunction homeOpenProjectModal() {\n\t\t\tconst modal = document.getElementById(\"home-project-modal\");\n\t\t\tif (modal) modal.classList.add(\"open\");\n\t\t\tsetTimeout(() => document.getElementById(\"home-new-project-name\")?.focus(), 30);\n\t\t}\n\n\t\tfunction homeCloseProjectModal() {\n\t\t\tconst modal = document.getElementById(\"home-project-modal\");\n\t\t\tif (modal) modal.classList.remove(\"open\");\n\t\t}\n\n\t\tasync function homeCreateProject() {\n\t\t\tconst input = document.getElementById(\"home-new-project-name\");\n\t\t\tconst name = (input?.value || \"\").trim().toLowerCase();\n\t\t\tif (!name) return;\n\t\t\tconst res = await fetch(\"/api/projects/\", {\n\t\t\t\tmethod: \"POST\",\n\t\t\t\theaders: { \"Content-Type\": \"application/json\" },\n\t\t\t\tbody: JSON.stringify({ name: name })\n\t\t\t});\n\t\t\tconst data = await res.json().catch(() => ({}));\n\t\t\tif (!res.ok) { toast(data.error || \"Could not create project\", \"error\"); return; }\n\t\t\tdocument.cookie = \"lws_project=\" + data.id + \"; path=/; SameSite=Lax\";\n\t\t\tlocation.href = \"/\";\n\t\t}\n\n\t\tdocument.getElementById(\"home-agent-prompt\")?.addEventListener(\"keydown\", e => {\n\t\t\tif ((e.metaKey || e.ctrlKey) && e.key === \"Enter\") {\n\t\t\t\te.preventDefault();\n\t\t\t\thomeAgentPrompt(e.target.value);\n\t\t\t}\n\t\t});\n\n\t\tdocument.querySelectorAll(\".z-session-item\").forEach(el => {\n\t\t\tlet current = \"\";\n\t\t\ttry { current = localStorage.getItem(homeSessionKey()) || \"\"; } catch (err) { /* ignore */ }\n\t\t\tif (current && el.dataset.sessionId === current) el.classList.add(\"active\");\n\t\t});\n\t\ttry {\n\t\t\tconst current = localStorage.getItem(homeSessionKey()) || \"\";\n\t\t\tif (current) homeHydrateSession(current);\n\t\t} catch (err) { /* ignore */ }\n\t</script>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "</button></div><div class=\"z-modal-body\"><div class=\"z-field\"><label class=\"z-label\" for=\"home-new-project-name\">Project name</label> <input id=\"home-new-project-name\" class=\"z-input\" placeholder=\"orders-platform\" onkeydown=\"if(event.key==='Enter'){homeCreateProject()}\"> <span class=\"z-help\">A Git repository and build workflow are provisioned for the project.</span></div></div><div class=\"z-modal-foot\"><button class=\"z-btn\" onclick=\"homeCloseProjectModal()\">Cancel</button> <button class=\"z-btn z-btn-primary\" onclick=\"homeCreateProject()\">Create project</button></div></div></div><script>\n\t\tlet homeBuildSource = null;\n\n\t\tfunction homeSessionKey() {\n\t\t\tconst el = document.getElementById(\"home-agent\");\n\t\t\treturn \"lws_agent_session:\" + ((el && (el.dataset.projectId || el.dataset.project)) || \"project\");\n\t\t}\n\n\t\tfunction homeNewSession() {\n\t\t\ttry { localStorage.removeItem(homeSessionKey()); } catch (err) { /* ignore */ }\n\t\t\tconst conversation = document.getElementById(\"home-agent-conversation\");\n\t\t\tif (conversation) {\n\t\t\t\tconversation.innerHTML = \"\";\n\t\t\t\tconst empty = document.createElement(\"div\");\n\t\t\t\tempty.className = \"z-chat-empty\";\n\t\t\t\tconst title = document.createElement(\"div\");\n\t\t\t\ttitle.className = \"z-chat-empty-title\";\n\t\t\t\ttitle.textContent = \"What are we building?\";\n\t\t\t\tconst sub = document.createElement(\"div\");\n\t\t\t\tsub.className = \"z-help\";\n\t\t\t\tsub.textContent = \"Describe a change and the agent will inspect the repo, edit files, run tools, and show the result here.\";\n\t\t\t\tempty.appendChild(title);\n\t\t\t\tempty.appendChild(sub);\n\t\t\t\tconversation.appendChild(empty);\n\t\t\t}\n\t\t\tdocument.querySelectorAll(\".z-session-item.active\").forEach(el => el.classList.remove(\"active\"));\n\t\t}\n\n\t\tfunction homeAppendMessage(role, text) {\n\t\t\tconst conversation = document.getElementById(\"home-agent-conversation\");\n\t\t\tif (!conversation) return null;\n\t\t\tconversation.querySelector(\".z-chat-empty\")?.remove();\n\t\t\tconst row = document.createElement(\"div\");\n\t\t\trow.className = \"z-chat-msg \" + role;\n\t\t\tconst meta = document.createElement(\"div\");\n\t\t\tmeta.className = \"z-chat-meta\";\n\t\t\tconst who = document.createElement(\"span\");\n\t\t\twho.className = \"z-chat-role\";\n\t\t\twho.textContent = role === \"assistant\" ? \"opencode\" : \"you\";\n\t\t\tmeta.appendChild(who);\n\t\t\tconst body = document.createElement(\"div\");\n\t\t\tbody.className = \"z-chat-body\";\n\t\t\tbody.textContent = text;\n\t\t\trow.appendChild(meta);\n\t\t\trow.appendChild(body);\n\t\t\tconversation.appendChild(row);\n\t\t\tconversation.scrollTop = conversation.scrollHeight;\n\t\t\treturn body;\n\t\t}\n\n\t\tfunction homeStoredText(role, text) {\n\t\t\tif (role === \"user\") {\n\t\t\t\tconst marker = \"User request:\";\n\t\t\t\tconst idx = text.indexOf(marker);\n\t\t\t\tif (idx >= 0) return text.slice(idx + marker.length).trim();\n\t\t\t}\n\t\t\treturn text;\n\t\t}\n\n\t\tasync function homeHydrateSession(id) {\n\t\t\tif (!id) return;\n\t\t\ttry {\n\t\t\t\tconst res = await fetch(\"/api/agent/sessions/\" + encodeURIComponent(id) + \"/history/\");\n\t\t\t\tif (!res.ok) return;\n\t\t\t\tconst data = await res.json();\n\t\t\t\tconst messages = (data.messages || []).filter(m => m.text && (m.role === \"user\" || m.role === \"assistant\"));\n\t\t\t\tconst calls = data.tool_calls || [];\n\t\t\t\tif (!messages.length && !calls.length) return;\n\t\t\t\tconst conversation = document.getElementById(\"home-agent-conversation\");\n\t\t\t\tconversation.innerHTML = \"\";\n\t\t\t\tconst byMessage = new Map();\n\t\t\t\tcalls.forEach(call => {\n\t\t\t\t\tconst key = call.message_id || \"\";\n\t\t\t\t\tif (!byMessage.has(key)) byMessage.set(key, []);\n\t\t\t\t\tbyMessage.get(key).push(call);\n\t\t\t\t});\n\t\t\t\tmessages.forEach(m => {\n\t\t\t\t\tconst body = homeAppendMessage(m.role, homeStoredText(m.role, m.text));\n\t\t\t\t\tconst list = byMessage.get(m.id);\n\t\t\t\t\tif (list && list.length) {\n\t\t\t\t\t\twindow.setAgentToolCalls(body.closest(\".z-chat-msg\"), list);\n\t\t\t\t\t\tbyMessage.delete(m.id);\n\t\t\t\t\t}\n\t\t\t\t});\n\t\t\t\tconst leftovers = [];\n\t\t\t\tbyMessage.forEach(list => leftovers.push(...list));\n\t\t\t\tif (leftovers.length) {\n\t\t\t\t\tconst last = conversation.lastElementChild;\n\t\t\t\t\tif (last) window.setAgentToolCalls(last, leftovers);\n\t\t\t\t}\n\t\t\t\tconst chat = data.chat;\n\t\t\t\tif (chat) {\n\t\t\t\t\tconst hasReply = messages.some(m => m.role === \"assistant\" && (m.text || \"\").trim());\n\t\t\t\t\tif (chat.status === \"failed\") {\n\t\t\t\t\t\thomeAppendMessage(\"assistant\", \"Run failed: \" + (chat.error || \"unknown error\"));\n\t\t\t\t\t} else if (chat.status === \"running\") {\n\t\t\t\t\t\thomeAppendMessage(\"assistant\", \"Run still in progress…\");\n\t\t\t\t\t} else if (chat.status === \"completed\" && chat.reply && !hasReply) {\n\t\t\t\t\t\thomeAppendMessage(\"assistant\", chat.reply);\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tconversation.scrollTop = conversation.scrollHeight;\n\t\t\t} catch (err) { /* ignore */ }\n\t\t}\n\n\t\tfunction homeEnsureSession(id, title, preview) {\n\t\t\tconst list = document.getElementById(\"home-session-list\");\n\t\t\tif (!list || !id) return;\n\t\t\tlet item = list.querySelector('[data-session-id=\"' + CSS.escape(id) + '\"]');\n\t\t\tif (!item) {\n\t\t\t\tlist.querySelector(\".z-help\")?.remove();\n\t\t\t\titem = document.createElement(\"button\");\n\t\t\t\titem.className = \"z-session-item\";\n\t\t\t\titem.dataset.sessionId = id;\n\t\t\t\titem.onclick = () => homeLoadSession(id);\n\t\t\t\tconst head = document.createElement(\"span\");\n\t\t\t\thead.style.cssText = \"display:flex;align-items:center;gap:6px\";\n\t\t\t\tconst name = document.createElement(\"span\");\n\t\t\t\tname.className = \"z-list-title\";\n\t\t\t\tname.style.cssText = \"flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap\";\n\t\t\t\tname.textContent = title || \"Session\";\n\t\t\t\tconst when = document.createElement(\"span\");\n\t\t\t\twhen.className = \"z-mono\";\n\t\t\t\twhen.style.cssText = \"font-size:9px;color:var(--text-4);white-space:nowrap\";\n\t\t\t\twhen.textContent = \"now\";\n\t\t\t\thead.appendChild(name);\n\t\t\t\thead.appendChild(when);\n\t\t\t\tconst body = document.createElement(\"span\");\n\t\t\t\tbody.className = \"z-list-sub\";\n\t\t\t\tbody.style.cssText = \"overflow:hidden;text-overflow:ellipsis;white-space:nowrap\";\n\t\t\t\tbody.textContent = preview || \"No messages yet\";\n\t\t\t\titem.appendChild(head);\n\t\t\t\titem.appendChild(body);\n\t\t\t\tlist.prepend(item);\n\t\t\t}\n\t\t\tlist.querySelectorAll(\".z-session-item\").forEach(el => el.classList.toggle(\"active\", el === item));\n\t\t}\n\n\t\tfunction homeLoadSession(id) {\n\t\t\ttry { localStorage.setItem(homeSessionKey(), id); } catch (err) { /* ignore */ }\n\t\t\tdocument.querySelectorAll(\".z-session-item\").forEach(el => {\n\t\t\t\tel.classList.toggle(\"active\", el.dataset.sessionId === id);\n\t\t\t});\n\t\t\thomeHydrateSession(id);\n\t\t}\n\n\t\tfunction homeOpenBuildLogs(fn) {\n\t\t\tconst panel = document.getElementById(\"home-agent-build-panel\");\n\t\t\tconst logs = document.getElementById(\"home-agent-build-logs\");\n\t\t\tconst status = document.getElementById(\"home-agent-build-status\");\n\t\t\tconst target = document.getElementById(\"home-agent-build-target\");\n\t\t\tconst open = document.getElementById(\"home-agent-build-open\");\n\t\t\tif (!panel || !logs || !fn || !fn.id) return;\n\t\t\tpanel.hidden = false;\n\t\t\ttarget.textContent = fn.name || \"\";\n\t\t\topen.href = \"/functions/?fn=\" + encodeURIComponent(fn.id) + \"&fullscreen=1\";\n\t\t\tif (homeBuildSource) { homeBuildSource.close(); homeBuildSource = null; }\n\t\t\tlogs.innerHTML = \"\";\n\t\t\tstatus.textContent = \"connecting\";\n\t\t\tstatus.className = \"z-badge z-badge-amber\";\n\t\t\thomeBuildSource = new EventSource(\"/api/functions/\" + encodeURIComponent(fn.id) + \"/logs/?source=build&name=\" + encodeURIComponent(fn.name || \"\"));\n\t\t\thomeBuildSource.addEventListener(\"logs\", event => {\n\t\t\t\tlet payload;\n\t\t\t\ttry { payload = JSON.parse(event.data || \"{}\"); } catch (e) { return; }\n\t\t\t\tconst streams = payload.streams || payload.result || (payload.data && payload.data.result) || [];\n\t\t\t\tif (!Array.isArray(streams)) return;\n\t\t\t\tstreams.forEach(stream => {\n\t\t\t\t\t(stream.values || []).forEach(value => {\n\t\t\t\t\t\tif (!Array.isArray(value) || value.length < 2) return;\n\t\t\t\t\t\tconst ms = Number(value[0]) / 1e6;\n\t\t\t\t\t\tconst stamp = isNaN(ms) ? \"\" : new Date(ms).toLocaleTimeString();\n\t\t\t\t\t\tconst line = document.createElement(\"div\");\n\t\t\t\t\t\tline.textContent = (stamp ? stamp + \"  \" : \"\") + String(value[1]);\n\t\t\t\t\t\tlogs.appendChild(line);\n\t\t\t\t\t});\n\t\t\t\t});\n\t\t\t\twhile (logs.childElementCount > 800) logs.removeChild(logs.firstChild);\n\t\t\t\tlogs.scrollTop = logs.scrollHeight;\n\t\t\t\tstatus.textContent = \"live\";\n\t\t\t\tstatus.className = \"z-badge z-badge-green\";\n\t\t\t});\n\t\t\thomeBuildSource.onerror = () => {\n\t\t\t\tstatus.textContent = \"reconnecting\";\n\t\t\t\tstatus.className = \"z-badge z-badge-amber\";\n\t\t\t};\n\t\t}\n\n\t\tasync function homeAgentPrompt(text) {\n\t\t\tconst prompt = (text || \"\").trim();\n\t\t\tif (!prompt) return;\n\t\t\tconst input = document.getElementById(\"home-agent-prompt\");\n\t\t\tconst send = document.getElementById(\"home-agent-send\");\n\t\t\tconst status = document.getElementById(\"home-agent-status\");\n\t\t\tif (input) input.value = \"\";\n\t\t\tif (send) send.disabled = true;\n\t\t\tif (status) { status.textContent = \"working\"; status.className = \"z-badge z-badge-blue\"; }\n\t\t\thomeAppendMessage(\"user\", prompt);\n\t\t\tconst pending = homeAppendMessage(\"assistant\", \"Thinking…\");\n\t\t\tpending.classList.add(\"pending\");\n\t\t\tlet session = \"\";\n\t\t\ttry { session = localStorage.getItem(homeSessionKey()) || \"\"; } catch (err) { /* ignore */ }\n\t\t\ttry {\n\t\t\t\tconst started = await window.startAgentChat(prompt, session);\n\t\t\t\tif (started.session_id) {\n\t\t\t\t\ttry { localStorage.setItem(homeSessionKey(), started.session_id); } catch (err) { /* ignore */ }\n\t\t\t\t\thomeEnsureSession(started.session_id, \"Current session\", prompt);\n\t\t\t\t}\n\t\t\t\tconst chat = await window.pollAgentChat(started.chat_id, data => {\n\t\t\t\t\tpending.textContent = window.agentActivityText(data);\n\t\t\t\t\twindow.setAgentToolCalls(pending.closest(\".z-chat-msg\"), data.tool_calls);\n\t\t\t\t});\n\t\t\t\tpending.classList.remove(\"pending\");\n\t\t\t\twindow.setAgentToolCalls(pending.closest(\".z-chat-msg\"), chat.tool_calls);\n\t\t\t\tif (chat.status === \"completed\") {\n\t\t\t\t\tpending.textContent = chat.reply || \"(the agent returned an empty response)\";\n\t\t\t\t\tif (status) { status.textContent = \"ready\"; status.className = \"z-badge z-badge-green\"; }\n\t\t\t\t} else {\n\t\t\t\t\tpending.classList.add(\"error\");\n\t\t\t\t\tpending.textContent = chat.error || \"The agent chat did not complete.\";\n\t\t\t\t\tif (status) { status.textContent = \"error\"; status.className = \"z-badge z-badge-amber\"; }\n\t\t\t\t}\n\t\t\t\tif (chat.latest_function) homeOpenBuildLogs(chat.latest_function);\n\t\t\t} catch (err) {\n\t\t\t\tpending.classList.remove(\"pending\");\n\t\t\t\tpending.classList.add(\"error\");\n\t\t\t\tpending.textContent = err.message || \"The agent request failed.\";\n\t\t\t\tif (status) { status.textContent = \"error\"; status.className = \"z-badge z-badge-amber\"; }\n\t\t\t} finally {\n\t\t\t\tif (input) input.disabled = false;\n\t\t\t\tif (send) send.disabled = false;\n\t\t\t}\n\t\t}\n\n\t\tfunction homeFilterProjects(query) {\n\t\t\tconst needle = (query || \"\").trim().toLowerCase();\n\t\t\tdocument.querySelectorAll(\"#home-project-list .z-gcp-project-row\").forEach(row => {\n\t\t\t\tconst name = (row.dataset.projectName || row.textContent || \"\").toLowerCase();\n\t\t\t\trow.style.display = (!needle || name.includes(needle)) ? \"\" : \"none\";\n\t\t\t});\n\t\t}\n\n\t\tfunction homeSelectProject(id) {\n\t\t\tdocument.cookie = \"lws_project=\" + id + \"; path=/; SameSite=Lax\";\n\t\t\tlocation.href = \"/\";\n\t\t}\n\n\t\tfunction homeOpenProjectModal() {\n\t\t\tconst modal = document.getElementById(\"home-project-modal\");\n\t\t\tif (modal) modal.classList.add(\"open\");\n\t\t\tsetTimeout(() => document.getElementById(\"home-new-project-name\")?.focus(), 30);\n\t\t}\n\n\t\tfunction homeCloseProjectModal() {\n\t\t\tconst modal = document.getElementById(\"home-project-modal\");\n\t\t\tif (modal) modal.classList.remove(\"open\");\n\t\t}\n\n\t\tasync function homeCreateProject() {\n\t\t\tconst input = document.getElementById(\"home-new-project-name\");\n\t\t\tconst name = (input?.value || \"\").trim().toLowerCase();\n\t\t\tif (!name) return;\n\t\t\tconst res = await fetch(\"/api/projects/\", {\n\t\t\t\tmethod: \"POST\",\n\t\t\t\theaders: { \"Content-Type\": \"application/json\" },\n\t\t\t\tbody: JSON.stringify({ name: name })\n\t\t\t});\n\t\t\tconst data = await res.json().catch(() => ({}));\n\t\t\tif (!res.ok) { toast(data.error || \"Could not create project\", \"error\"); return; }\n\t\t\tdocument.cookie = \"lws_project=\" + data.id + \"; path=/; SameSite=Lax\";\n\t\t\tlocation.href = \"/\";\n\t\t}\n\n\t\tdocument.getElementById(\"home-agent-prompt\")?.addEventListener(\"keydown\", e => {\n\t\t\tif ((e.metaKey || e.ctrlKey) && e.key === \"Enter\") {\n\t\t\t\te.preventDefault();\n\t\t\t\thomeAgentPrompt(e.target.value);\n\t\t\t}\n\t\t});\n\n\t\tdocument.querySelectorAll(\".z-session-item\").forEach(el => {\n\t\t\tlet current = \"\";\n\t\t\ttry { current = localStorage.getItem(homeSessionKey()) || \"\"; } catch (err) { /* ignore */ }\n\t\t\tif (current && el.dataset.sessionId === current) el.classList.add(\"active\");\n\t\t});\n\t\ttry {\n\t\t\tconst current = localStorage.getItem(homeSessionKey()) || \"\";\n\t\t\tif (current) homeHydrateSession(current);\n\t\t} catch (err) { /* ignore */ }\n\t</script>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
