@@ -55,6 +55,9 @@ func (s *Server) BuildRoutes() {
 	s.router.GET("/dashboard/", middleware.AuthMiddleware(auth.GetStore()), func(c *gin.Context) {
 		c.Redirect(http.StatusFound, "/functions/")
 	})
+	s.router.GET("/agent/", middleware.AuthMiddleware(auth.GetStore()), func(c *gin.Context) {
+		c.Redirect(http.StatusFound, "/")
+	})
 
 	protected := s.router.Group("/")
 	protected.Use(
@@ -68,7 +71,6 @@ func (s *Server) BuildRoutes() {
 		protected.GET("/dependencies/", ui.Dependencies)
 		protected.GET("/data-model/", ui.DataModel)
 		protected.GET("/queries/", ui.Queries)
-		protected.GET("/agent/", ui.Agent)
 		protected.GET("/pubsub/", ui.PubSub)
 		protected.GET("/access/", ui.Access)
 		protected.GET("/audit/", ui.Audit)

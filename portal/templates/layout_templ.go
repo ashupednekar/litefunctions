@@ -93,11 +93,11 @@ func BaseLayout(data ShellData, content templ.Component) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = NavItem("/functions/", "Functions", "code", data.Active == "functions", "").Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = NavItem("/", "Agent", "sparkles", data.Active == "home", "").Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = NavItem("/agent/", "Plan", "sparkles", data.Active == "agent", "").Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = NavItem("/functions/", "Functions", "code", data.Active == "functions", "").Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -290,7 +290,15 @@ func BaseLayout(data ShellData, content templ.Component) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "</div></div></div><a href=\"/functions/\" class=\"z-user-menu-item\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "</div></div></div><a href=\"/\" class=\"z-user-menu-item\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = Icon("sparkles", "").Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "Agent</a> <a href=\"/functions/\" class=\"z-user-menu-item\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -298,7 +306,7 @@ func BaseLayout(data ShellData, content templ.Component) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "Functions</a> <a href=\"/configuration/\" class=\"z-user-menu-item\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "Functions</a> <a href=\"/configuration/\" class=\"z-user-menu-item\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -306,7 +314,7 @@ func BaseLayout(data ShellData, content templ.Component) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "Project settings</a><div class=\"z-user-menu-sep\"></div><a href=\"/logout/\" class=\"z-user-menu-item danger\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "Project settings</a><div class=\"z-user-menu-sep\"></div><a href=\"/logout/\" class=\"z-user-menu-item danger\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -314,12 +322,12 @@ func BaseLayout(data ShellData, content templ.Component) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "Sign out</a></div></div></header><main class=\"z-content\"><div class=\"z-content-inner\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "Sign out</a></div></div></header><main class=\"z-content\"><div class=\"z-content-inner\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if data.Dummy {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<div class=\"z-dummy-banner\"><span class=\"z-badge z-badge-amber\">dummy data</span><div>UI preview — values on this screen are fixtures and write actions are placeholders. Build the real APIs and persistence behind them.</div></div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "<div class=\"z-dummy-banner\"><span class=\"z-badge z-badge-amber\">dummy data</span><div>UI preview — values on this screen are fixtures and write actions are placeholders. Build the real APIs and persistence behind them.</div></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -328,7 +336,7 @@ func BaseLayout(data ShellData, content templ.Component) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "</div></main><footer class=\"z-statusbar\"><span class=\"z-status-item\" title=\"All systems operational\"><span class=\"z-status-dot\"></span> Platform status</span> <span class=\"z-status-spacer\"></span> <button class=\"z-status-item\" type=\"button\" data-audit-toggle>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "</div></main><footer class=\"z-statusbar\"><span class=\"z-status-item\" title=\"All systems operational\"><span class=\"z-status-dot\"></span> Platform status</span> <span class=\"z-status-spacer\"></span> <button class=\"z-status-item\" type=\"button\" data-audit-toggle>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -336,7 +344,7 @@ func BaseLayout(data ShellData, content templ.Component) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "Audit</button> <button class=\"z-status-item\" type=\"button\" onclick=\"openSpotlight()\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "Audit</button> <button class=\"z-status-item\" type=\"button\" onclick=\"openSpotlight()\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -344,7 +352,7 @@ func BaseLayout(data ShellData, content templ.Component) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "⌘K commands</button></footer><div id=\"audit-popover\" class=\"z-audit-popover\"><div class=\"z-audit-header\"><span class=\"z-panel-title\">Audit log</span> <span class=\"z-badge z-badge-amber\">dummy data</span> <span class=\"z-panel-sub\">recent privileged actions</span> <button class=\"z-icon-btn\" style=\"margin-left:auto\" type=\"button\" data-audit-close aria-label=\"Close audit log\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "⌘K commands</button></footer><div id=\"audit-popover\" class=\"z-audit-popover\"><div class=\"z-audit-header\"><span class=\"z-panel-title\">Audit log</span> <span class=\"z-badge z-badge-amber\">dummy data</span> <span class=\"z-panel-sub\">recent privileged actions</span> <button class=\"z-icon-btn\" style=\"margin-left:auto\" type=\"button\" data-audit-close aria-label=\"Close audit log\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -352,7 +360,7 @@ func BaseLayout(data ShellData, content templ.Component) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "</button></div><div class=\"z-audit-list\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "</button></div><div class=\"z-audit-list\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -380,7 +388,7 @@ func BaseLayout(data ShellData, content templ.Component) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "</div><div class=\"z-audit-foot\"><span class=\"z-help\">Immutable · retained 400 days · export includes actor and request metadata</span> <a href=\"/audit/\" class=\"z-btn z-btn-sm z-btn-ghost\" style=\"margin-left:auto\">Open full log</a></div></div></div></div><div id=\"toast-container\"></div><button id=\"agent-dock-launcher\" class=\"z-agent-launcher\" type=\"button\" onclick=\"openAgentDock()\" aria-label=\"Ask the LiteFunctions agent\"><span class=\"z-agent-launcher-orb\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "</div><div class=\"z-audit-foot\"><span class=\"z-help\">Immutable · retained 400 days · export includes actor and request metadata</span> <a href=\"/audit/\" class=\"z-btn z-btn-sm z-btn-ghost\" style=\"margin-left:auto\">Open full log</a></div></div></div></div><div id=\"toast-container\"></div><button id=\"agent-dock-launcher\" class=\"z-agent-launcher\" type=\"button\" onclick=\"openAgentDock()\" aria-label=\"Ask the LiteFunctions agent\"><span class=\"z-agent-launcher-orb\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -388,7 +396,7 @@ func BaseLayout(data ShellData, content templ.Component) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "</span> <span class=\"z-agent-launcher-label\">Ask the agent</span> <span class=\"z-agent-launcher-hint\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "</span> <span class=\"z-agent-launcher-label\">Ask the agent</span> <span class=\"z-agent-launcher-hint\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -396,20 +404,20 @@ func BaseLayout(data ShellData, content templ.Component) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "Build functions, routes, async consumers</span> <span class=\"z-kbd\">⌘</span><span class=\"z-kbd\">J</span></button><div id=\"agent-dock\" class=\"z-agent-palette\" data-agent-project=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "Build functions, routes, async consumers</span> <span class=\"z-kbd\">⌘</span><span class=\"z-kbd\">J</span></button><div id=\"agent-dock\" class=\"z-agent-palette\" data-agent-project=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var13 string
 		templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(data.ProjectName)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/layout.templ`, Line: 167, Col: 85}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/layout.templ`, Line: 168, Col: 85}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "\" onclick=\"closeAgentDock()\"><div id=\"agent-dock-panel\" class=\"z-agent-palette-box\" onclick=\"event.stopPropagation()\" hidden><div class=\"z-spotlight-input-row\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "\" onclick=\"closeAgentDock()\"><div id=\"agent-dock-panel\" class=\"z-agent-palette-box\" onclick=\"event.stopPropagation()\" hidden><div class=\"z-spotlight-input-row\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -417,20 +425,20 @@ func BaseLayout(data ShellData, content templ.Component) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "<span class=\"z-agent-title\">LiteFunctions agent</span> <span class=\"z-badge z-badge-muted\">Project · ")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "<span class=\"z-agent-title\">LiteFunctions agent</span> <span class=\"z-badge z-badge-muted\">Project · ")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var14 string
 		templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(projectLabel(data.ProjectName))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/layout.templ`, Line: 172, Col: 85}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/layout.templ`, Line: 173, Col: 85}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "</span> <button class=\"z-icon-btn\" style=\"margin-left:auto\" type=\"button\" onclick=\"closeAgentDock()\" aria-label=\"Close agent\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "</span> <button class=\"z-icon-btn\" style=\"margin-left:auto\" type=\"button\" onclick=\"closeAgentDock()\" aria-label=\"Close agent\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -438,7 +446,7 @@ func BaseLayout(data ShellData, content templ.Component) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "</button></div><div id=\"agent-dock-messages\" class=\"z-agent-palette-messages\"><div class=\"z-agent-empty\"><div class=\"z-agent-empty-title\">Describe what you want to build.</div><div class=\"z-agent-empty-sub\">The agent can add HTTP functions, WebSocket/SSE functions, and async NATS consumers to this project. Databases and persistent streams are not supported yet.</div><div class=\"z-agent-suggestions\"><button class=\"z-chip-btn\" type=\"button\" onclick=\"agentSuggest('Build a health endpoint as a Go function')\">Health endpoint</button> <button class=\"z-chip-btn\" type=\"button\" onclick=\"agentSuggest('Create an async consumer that reacts to order.paid events and logs the payload')\">Async consumer</button> <button class=\"z-chip-btn\" type=\"button\" onclick=\"agentSuggest('Add a WebSocket function that echoes messages with the current server time')\">WebSocket echo</button></div></div></div><div class=\"z-agent-palette-compose\"><textarea id=\"agent-dock-input\" class=\"z-agent-palette-input\" rows=\"2\" placeholder=\"e.g. Build an order API with a POST endpoint and an order.paid consumer…\"></textarea> <button id=\"agent-dock-send\" class=\"z-btn z-btn-primary\" type=\"button\" onclick=\"sendAgentPrompt()\" aria-label=\"Send prompt\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "</button></div><div id=\"agent-dock-messages\" class=\"z-agent-palette-messages\"><div class=\"z-agent-empty\"><div class=\"z-agent-empty-title\">Describe what you want to build.</div><div class=\"z-agent-empty-sub\">The agent can add HTTP functions, WebSocket/SSE functions, and async NATS consumers to this project. Databases and persistent streams are not supported yet.</div><div class=\"z-agent-suggestions\"><button class=\"z-chip-btn\" type=\"button\" onclick=\"agentSuggest('Build a health endpoint as a Go function')\">Health endpoint</button> <button class=\"z-chip-btn\" type=\"button\" onclick=\"agentSuggest('Create an async consumer that reacts to order.paid events and logs the payload')\">Async consumer</button> <button class=\"z-chip-btn\" type=\"button\" onclick=\"agentSuggest('Add a WebSocket function that echoes messages with the current server time')\">WebSocket echo</button></div></div></div><div class=\"z-agent-palette-compose\"><textarea id=\"agent-dock-input\" class=\"z-agent-palette-input\" rows=\"2\" placeholder=\"e.g. Build an order API with a POST endpoint and an order.paid consumer…\"></textarea> <button id=\"agent-dock-send\" class=\"z-btn z-btn-primary\" type=\"button\" onclick=\"sendAgentPrompt()\" aria-label=\"Send prompt\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -446,7 +454,7 @@ func BaseLayout(data ShellData, content templ.Component) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "</button></div><div class=\"z-spotlight-foot\"><span id=\"agent-dock-status\">Enter to send · Shift+Enter for a new line</span> <span style=\"margin-left:auto\">not yet: db · persistent streams</span></div></div></div><div id=\"project-switcher-modal\" class=\"z-modal-backdrop\" onclick=\"closeProjectSwitcher()\"><div class=\"z-modal\" onclick=\"event.stopPropagation()\"><div class=\"z-modal-header\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "</button></div><div class=\"z-spotlight-foot\"><span id=\"agent-dock-status\">Enter to send · Shift+Enter for a new line</span> <span style=\"margin-left:auto\">not yet: db · persistent streams</span></div></div></div><div id=\"project-switcher-modal\" class=\"z-modal-backdrop\" onclick=\"closeProjectSwitcher()\"><div class=\"z-modal\" onclick=\"event.stopPropagation()\"><div class=\"z-modal-header\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -454,7 +462,7 @@ func BaseLayout(data ShellData, content templ.Component) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<span class=\"z-modal-title\">Projects</span> <button class=\"z-icon-btn\" style=\"margin-left:auto\" type=\"button\" onclick=\"closeProjectSwitcher()\" aria-label=\"Close projects\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "<span class=\"z-modal-title\">Projects</span> <button class=\"z-icon-btn\" style=\"margin-left:auto\" type=\"button\" onclick=\"closeProjectSwitcher()\" aria-label=\"Close projects\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -462,7 +470,7 @@ func BaseLayout(data ShellData, content templ.Component) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "</button></div><div class=\"z-modal-body\"><div id=\"project-switcher-list\" class=\"z-list\" style=\"border:1px solid var(--border);border-radius:2px;overflow:hidden\"></div><div class=\"z-divider\"></div><div class=\"z-field\"><label class=\"z-label\" for=\"project-switcher-name\">New project</label><div class=\"z-input-group\"><input id=\"project-switcher-name\" class=\"z-input\" placeholder=\"project-name\" onkeydown=\"if(event.key==='Enter'){createProjectFromSwitcher()}\"> <button class=\"z-btn z-btn-primary\" type=\"button\" onclick=\"createProjectFromSwitcher()\">Create</button></div></div></div><div class=\"z-modal-foot\"><button class=\"z-btn\" type=\"button\" onclick=\"closeProjectSwitcher()\">Close</button></div></div></div><div id=\"spotlight-modal\" class=\"z-spotlight\" onclick=\"closeSpotlight()\"><div class=\"z-spotlight-box\" onclick=\"event.stopPropagation()\"><div class=\"z-spotlight-input-row\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</button></div><div class=\"z-modal-body\"><div id=\"project-switcher-list\" class=\"z-list\" style=\"border:1px solid var(--border);border-radius:2px;overflow:hidden\"></div><div class=\"z-divider\"></div><div class=\"z-field\"><label class=\"z-label\" for=\"project-switcher-name\">New project</label><div class=\"z-input-group\"><input id=\"project-switcher-name\" class=\"z-input\" placeholder=\"project-name\" onkeydown=\"if(event.key==='Enter'){createProjectFromSwitcher()}\"> <button class=\"z-btn z-btn-primary\" type=\"button\" onclick=\"createProjectFromSwitcher()\">Create</button></div></div></div><div class=\"z-modal-foot\"><button class=\"z-btn\" type=\"button\" onclick=\"closeProjectSwitcher()\">Close</button></div></div></div><div id=\"spotlight-modal\" class=\"z-spotlight\" onclick=\"closeSpotlight()\"><div class=\"z-spotlight-box\" onclick=\"event.stopPropagation()\"><div class=\"z-spotlight-input-row\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -470,7 +478,7 @@ func BaseLayout(data ShellData, content templ.Component) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "<input id=\"spotlight-input\" class=\"z-spotlight-input\" type=\"text\" placeholder=\"Jump to a page, function, or endpoint…\" autocomplete=\"off\"> <span class=\"z-kbd\">esc</span></div><div id=\"spotlight-results\" class=\"z-spotlight-results\"></div><div class=\"z-spotlight-foot\"><span><span class=\"z-kbd\">↑</span><span class=\"z-kbd\">↓</span> navigate</span> <span><span class=\"z-kbd\">↵</span> open</span> <span style=\"margin-left:auto\">Litefunctions command palette</span></div></div></div></body></html>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "<input id=\"spotlight-input\" class=\"z-spotlight-input\" type=\"text\" placeholder=\"Jump to a page, function, or endpoint…\" autocomplete=\"off\"> <span class=\"z-kbd\">esc</span></div><div id=\"spotlight-results\" class=\"z-spotlight-results\"></div><div class=\"z-spotlight-foot\"><span><span class=\"z-kbd\">↑</span><span class=\"z-kbd\">↓</span> navigate</span> <span><span class=\"z-kbd\">↵</span> open</span> <span style=\"margin-left:auto\">Litefunctions command palette</span></div></div></div></body></html>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -499,42 +507,29 @@ func auditConsoleRow(action string, detail string, actor string, when string) te
 			templ_7745c5c3_Var15 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "<div class=\"z-audit-row\"><span class=\"z-badge z-badge-muted z-mono\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "<div class=\"z-audit-row\"><span class=\"z-badge z-badge-muted z-mono\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var16 string
 		templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(action)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/layout.templ`, Line: 242, Col: 53}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/layout.templ`, Line: 243, Col: 53}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "</span> <span class=\"z-audit-detail\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "</span> <span class=\"z-audit-detail\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var17 string
 		templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(detail)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/layout.templ`, Line: 243, Col: 39}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/layout.templ`, Line: 244, Col: 39}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "</span> <span class=\"z-mono\" style=\"font-size:9px;color:var(--text-4);white-space:nowrap\">")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		var templ_7745c5c3_Var18 string
-		templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(actor)
-		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/layout.templ`, Line: 244, Col: 91}
-		}
-		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -542,16 +537,29 @@ func auditConsoleRow(action string, detail string, actor string, when string) te
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
+		var templ_7745c5c3_Var18 string
+		templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(actor)
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/layout.templ`, Line: 245, Col: 91}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "</span> <span class=\"z-mono\" style=\"font-size:9px;color:var(--text-4);white-space:nowrap\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
 		var templ_7745c5c3_Var19 string
 		templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(when)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/layout.templ`, Line: 245, Col: 90}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/layout.templ`, Line: 246, Col: 90}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "</span></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "</span></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -580,7 +588,7 @@ func AuthLayout(content templ.Component) templ.Component {
 			templ_7745c5c3_Var20 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<!doctype html><html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><title>Litefunctions · Self-hosted functions</title><script src=\"https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4\"></script><link rel=\"stylesheet\" href=\"/static/style.css\"><script src=\"/static/js/portal.js\" defer></script></head><body><div class=\"z-auth\"><nav class=\"z-auth-nav\"><a href=\"/\" class=\"z-brand\" style=\"border:0;padding:0;height:auto\"><span class=\"z-brand-mark\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13 2 3 14h9l-1 8 10-12h-9l1-8z\"></path></svg></span> <span class=\"z-brand-name\">litefunctions</span></a> <span class=\"z-badge\" style=\"margin-left:8px\">self-hosted</span><div style=\"margin-left:auto;display:flex;gap:8px;align-items:center\"><a href=\"https://github.com/ashupednekar/litefunctions\" target=\"_blank\" rel=\"noopener\" class=\"z-btn z-btn-ghost z-btn-sm\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<!doctype html><html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><title>Litefunctions · Self-hosted functions</title><script src=\"https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4\"></script><link rel=\"stylesheet\" href=\"/static/style.css\"><script src=\"/static/js/portal.js\" defer></script></head><body><div class=\"z-auth\"><nav class=\"z-auth-nav\"><a href=\"/\" class=\"z-brand\" style=\"border:0;padding:0;height:auto\"><span class=\"z-brand-mark\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13 2 3 14h9l-1 8 10-12h-9l1-8z\"></path></svg></span> <span class=\"z-brand-name\">litefunctions</span></a> <span class=\"z-badge\" style=\"margin-left:8px\">self-hosted</span><div style=\"margin-left:auto;display:flex;gap:8px;align-items:center\"><a href=\"https://github.com/ashupednekar/litefunctions\" target=\"_blank\" rel=\"noopener\" class=\"z-btn z-btn-ghost z-btn-sm\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -588,7 +596,7 @@ func AuthLayout(content templ.Component) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "Docs</a> <a href=\"https://github.com/ashupednekar/litefunctions\" target=\"_blank\" rel=\"noopener\" class=\"z-btn z-btn-sm\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "Docs</a> <a href=\"https://github.com/ashupednekar/litefunctions\" target=\"_blank\" rel=\"noopener\" class=\"z-btn z-btn-sm\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -596,7 +604,7 @@ func AuthLayout(content templ.Component) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "GitHub</a></div></nav><div class=\"z-auth-body\"><div class=\"z-auth-grid\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "GitHub</a></div></nav><div class=\"z-auth-body\"><div class=\"z-auth-grid\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -604,7 +612,7 @@ func AuthLayout(content templ.Component) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "</div></div></div><div id=\"toast-container\"></div></body></html>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "</div></div></div><div id=\"toast-container\"></div></body></html>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

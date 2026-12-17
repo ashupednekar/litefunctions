@@ -1,7 +1,7 @@
 package templates
 
 templ HomeAgentContent(data HomeAgentData) {
-	@PageHead("Workspace", "Select a project, then build focused micro-functions and UI with the agent.", "Home", templ.Raw(`
+	@PageHead("Agent", "Select a project, then build focused micro-functions and UI with the agent.", "Build", templ.Raw(`
 		<button class="z-btn z-btn-primary" onclick="homeOpenProjectModal()">`+svgPlus()+` New project</button>
 	`))
 
@@ -79,7 +79,7 @@ templ HomeAgentContent(data HomeAgentData) {
 				</div>
 				<div class="z-panel-body">
 					if data.ActiveProjectID == "" {
-						<div class="z-help">Select a project above to configure the workspace.</div>
+						<div class="z-help">Select a project above to see its details.</div>
 					} else {
 						<dl class="z-kv">
 							<dt>Name</dt>
