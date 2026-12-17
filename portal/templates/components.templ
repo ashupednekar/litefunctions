@@ -192,3 +192,17 @@ templ NavItem(href string, label string, icon string, active bool, badge string)
 	</a>
 }
 
+
+templ NoProjectsContent() {
+	@PageHead("Projects", "Create a project to start building functions.", "Setup", templ.Raw(`
+		<button class="z-btn z-btn-primary" onclick="openProjectSwitcher()">`+svgPlus()+` New project</button>
+	`))
+	<div class="z-panel">
+		<div class="z-empty">
+			<div class="z-empty-icon">@Icon("layers", "")</div>
+			<div class="z-empty-title">No projects yet</div>
+			<div class="z-empty-sub">Create a project to provision its repository and start deploying functions.</div>
+			<button class="z-btn z-btn-primary z-btn-sm" onclick="openProjectSwitcher()">Create project</button>
+		</div>
+	</div>
+}

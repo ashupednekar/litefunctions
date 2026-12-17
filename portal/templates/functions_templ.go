@@ -129,7 +129,7 @@ func FunctionContent(functions []Function, langs []Lang, activeProjectID string,
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = PageHead("Functions", "Write, edit and deploy functions in Go, Rust, Python, TypeScript or Lua.", "Workspace", templ.Raw(`
+		templ_7745c5c3_Err = PageHead("Functions", "Write, edit and deploy functions in Go, Rust, Python, TypeScript or Lua.", "Build", templ.Raw(`
 	<button class="z-btn" onclick="openSpotlight()">`+svgSearch()+` Search</button>
 	<button class="z-btn z-btn-primary" onclick="openCreate()">`+svgPlus()+` New function</button>
 `)).Render(ctx, templ_7745c5c3_Buffer)

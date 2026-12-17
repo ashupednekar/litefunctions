@@ -3,7 +3,6 @@
   "use strict";
 
   const navItems = [
-    { group: "Workspace", label: "Overview", href: "/dashboard/", icon: "grid", keys: "g o" },
     { group: "Build", label: "Functions", href: "/functions/", icon: "code", keys: "g f" },
     { group: "Build", label: "Plan", href: "/agent/", icon: "sparkles" },
     { group: "Data", label: "Objects", href: "/data/", icon: "box" },
@@ -225,6 +224,83 @@
     navigator.clipboard.writeText(text).then(() => toast("Copied to clipboard", "success")).catch(() => toast("Copy failed", "error"));
   });
 
+  // ---------- project switcher ----------
+  window.openProjectSwitcher = async function () {
+    const modal = document.getElementById("project-switcher-modal");
+    if (!modal) return;
+    if (window.zOpenModal) window.zOpenModal("project-switcher-modal");
+    else modal.classList.add("open");
+    const list = document.getElementById("project-switcher-list");
+    if (list) list.innerHTML = '<div class="z-help" style="padding:8px">Loading projects…</div>';
+    try {
+      const res = await fetch("/api/projects/", { headers: { Accept: "application/json" } });
+      const data = await res.json().catch(() => []);
+      if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+      const projects = Array.isArray(data) ? data : (data.projects || []);
+      const current = (document.cookie.match(/(?:^|;\s*)lws_project=([^;]+)/) || [])[1] || "";
+      if (!list) return;
+      if (!projects.length) {
+        list.innerHTML = '<div class="z-help" style="padding:8px">No projects yet. Create one below.</div>';
+        return;
+      }
+      list.innerHTML = "";
+      projects.forEach(function (project) {
+        const id = project.id || project.ID || "";
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "z-list-item";
+        row.style.cssText = "width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--border);color:inherit;cursor:pointer";
+        const main = document.createElement("span");
+        main.className = "z-list-main";
+        const title = document.createElement("span");
+        title.className = "z-list-title";
+        title.textContent = project.name || project.Name || "project";
+        const sub = document.createElement("span");
+        sub.className = "z-list-sub";
+        sub.textContent = (project.role || project.Role || "member") + " · " + id;
+        main.appendChild(title);
+        main.appendChild(sub);
+        row.appendChild(main);
+        if (id === current) {
+          const badge = document.createElement("span");
+          badge.className = "z-badge z-badge-green";
+          badge.textContent = "active";
+          row.appendChild(badge);
+        }
+        row.addEventListener("click", function () { window.selectProjectFromSwitcher(id); });
+        list.appendChild(row);
+      });
+    } catch (err) {
+      if (list) list.innerHTML = '<div class="z-help" style="padding:8px">Could not load projects: ' + escapeHTML(err.message || "error") + '</div>';
+    }
+  };
+  window.closeProjectSwitcher = function () {
+    if (window.zCloseModal) window.zCloseModal("project-switcher-modal");
+    else document.getElementById("project-switcher-modal")?.classList.remove("open");
+  };
+  window.selectProjectFromSwitcher = function (id) {
+    if (!id) return;
+    document.cookie = "lws_project=" + id + "; path=/; SameSite=Lax";
+    window.location.href = "/functions/";
+  };
+  window.createProjectFromSwitcher = async function () {
+    const input = document.getElementById("project-switcher-name");
+    const name = (input?.value || "").trim().toLowerCase();
+    if (!name) { input?.focus(); return; }
+    try {
+      const res = await fetch("/api/projects/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ name: name })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+      window.selectProjectFromSwitcher(data.id || data.ID || "");
+    } catch (err) {
+      toast(err.message || "Could not create project", "error");
+    }
+  };
+
   // ---------- agent dock ----------
   function agentDock() { return document.getElementById("agent-dock"); }
   function agentPanel() { return document.getElementById("agent-dock-panel"); }
@@ -443,10 +519,14 @@
       existing.querySelectorAll(".z-tool-call[open]").forEach(function (node) {
         if (node.dataset.callId) openIDs.add(node.dataset.callId);
       });
-      existing.remove();
     }
-    const group = document.createElement("details");
+    // Keep the same <details> element so an open tool-call group never closes
+    // or flickers when the agent poll refreshes the call list.
+    const group = existing || document.createElement("details");
+    const wasOpen = existing ? existing.open : false;
     group.className = "z-tool-calls";
+    group.replaceChildren();
+    group.open = wasOpen;
     const summary = document.createElement("summary");
     const names = [];
     list.forEach(function (call) {
@@ -459,7 +539,7 @@
     items.className = "z-tool-call-list";
     list.forEach(function (call) { items.appendChild(agentToolCallNode(call, openIDs)); });
     group.appendChild(items);
-    host.appendChild(group);
+    if (!existing) host.appendChild(group);
   };
 
   window.agentActivityText = function (run) {
