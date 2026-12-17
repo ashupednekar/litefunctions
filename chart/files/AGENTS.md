@@ -22,9 +22,11 @@ into function and endpoint metadata.
    - WebSocket: `/lambda/ws/<project>/<name>`
 6. Sync functions run in the runtime HTTP server. Async functions are NATS
    workers. WebSocket and SSE use the ingestor's NATS request/reply stream.
-7. Async functions are invoked through their async endpoint. Another function
-   can trigger them by calling that endpoint. Custom long-lived subscribers,
-   durable streams, and arbitrary pub/sub topology are not supported yet.
+7. Async functions are NATS pub/sub workers. Invoke them through their async
+   endpoint; a UI handler, sync function, or another producer publishes work to
+   them that way. Do not invent raw NATS subjects or broker topology. Use async
+   functions for domain events, fan-out, background jobs, side effects, and
+   retries.
 
 ## Choosing the execution surface
 
@@ -45,24 +47,56 @@ alternative when one exists.
 Decide before writing files:
 
 - **API** — the user asks for an API, endpoint, webhook, worker, integration, or
-  explicitly says “no UI”. Build HTTP functions only.
+  explicitly says “no UI”. Build focused HTTP and async functions only.
 - **Full app** — the user asks for an app, dashboard, portal, admin screen, form,
-  CRUD flow, or a product they will iterate on. Build a server-rendered UI plus
-  the API functions behind it.
-- **Ambiguous** — if they do not say otherwise, build a small full app. A usable
-  screen is the better default; the API is still there underneath.
+  CRUD flow, or a product they will iterate on. Build one server-rendered UI
+  function plus meaningful backend micro-functions.
+- **Ambiguous** — if they do not say otherwise, build a small full app with one
+  UI function and focused Go micro-functions behind it.
 
-For a full app, build a small set of functions instead of one monolith:
+### Do not split into `-ui` and `-api`
 
-1. `<app>-ui` — Python + Jinja2 server-rendered HTML. Create it with
-   `ui: true` and a `GET` endpoint. This is the page handler.
-2. `<app>-api` — sync JSON functions for reads and mutations. The UI calls these
-   through their public `/lambda/<project>/<name>` routes.
-3. `<app>-worker` — only when the flow needs background work. The UI or API
-   triggers it through the async function's endpoint.
+Do **not** create a generic `<app>-ui` + `<app>-api` pair or a single catch-all
+`-api` function that contains the whole backend. That is an anti-pattern.
+
+Instead, model the domain as small, meaningful micro-functions with clear
+single responsibilities:
+
+- One UI function when the user needs a screen. Use Python + Jinja2 (or
+  TypeScript if the user prefers) for this function only.
+- Separate Go sync functions for distinct queries or mutations, named after the
+  domain action: `orders-create`, `orders-list`, `inventory-reserve`,
+  `invoice-generate`.
+- Separate Go async functions for pub/sub events and background work:
+  `orders-placed-worker`, `payments-charge`, `email-send`, `report-build`.
+- Producers (UI or sync functions) trigger async workers through the async
+  function endpoint. Do not stuff background work into the UI or a sync request
+  when it belongs on pub/sub.
+
+Good full-app layout:
+
+```
+functions/python/orders-ui/handle.py
+functions/python/orders-ui/templates/index.html.j2
+functions/python/orders-ui/templates/partials/orders_table.html.j2
+functions/python/orders-ui/static/app.css
+functions/go/orders-list/handle.go
+functions/go/orders-create/handle.go
+functions/go/orders-placed-worker/handle.go
+functions/go/inventory-reserve/handle.go
+```
+
+Bad layout — do not produce this:
+
+```
+functions/python/orders-ui/handle.py
+functions/go/orders-api/handle.go        # monolithic catch-all
+```
 
 App rules:
 
+- The UI function renders pages and form results only. It does not own business
+  logic or direct database-style workflows; it calls sibling micro-functions.
 - Keep Jinja templates in `templates/` inside the UI function package and static
   CSS/JS in `static/`. The runtime copies the whole package, so load them with
   paths relative to `Path(__file__).parent`.
@@ -71,47 +105,84 @@ App rules:
   before the runtime sees the request.
 - Use Jinja inheritance and partials (`{% extends %}`, `{% include %}`) so later
   iterations change one template, not a Python string.
-- The UI handler renders pages and form results. Mutations belong in the API
-  function; the UI either posts to it with `fetch()` or calls it server-side.
 - Browser code calls sibling functions at `/lambda/<project>/<name>`. Do not
   publish directly to NATS.
-- A UI handler may call an async function's endpoint to enqueue work; do not
-  invent queue subjects.
-- Keep API responses JSON and UI responses HTML. Give the UI a single stable
+- UI code may call an async function's endpoint to enqueue work; do not invent
+  queue subjects.
+- Keep backend responses JSON and UI responses HTML. Give the UI a single stable
   path such as `/<project>/<app>-ui`; use query parameters or extra path
   segments for views and filters.
 - The portal opens UI functions in an iframe preview and shows a live icon that
-  opens them in a new tab. Name the handler `<app>-ui` and set `ui: true` when
-  creating or updating it.
+  opens them in a new tab. Set `ui: true` when creating or updating the UI
+  function.
 - Python functions can import `jinja2`; it is part of the Python runtime
   requirements. If a deployment is running an older runtime image and the import
   fails, fall back to `string.Template` with the same `templates/` files. Never
   inline page HTML in Python strings.
 
-A good full-app layout:
+### UI handler return contract
 
+The UI handler must always return **rendered HTML from a Jinja template** (or an
+HTML `Response`). The runtime turns dicts into JSON, so returning a handmade
+response envelope breaks the UI preview.
+
+- Return a rendered template string or `fastapi.responses.HTMLResponse`. Both
+  are supported by the runtime.
+- Never return a dict envelope such as
+  `{"status": 200, "headers": {...}, "body": html}`. It will be JSON-encoded and
+  the preview will show JSON instead of a page.
+- Never build page markup in Python strings or f-strings. Every page, partial,
+  and fragment must come from `templates/*.j2`.
+- Keep route logic small: gather data, call sibling Go micro-functions, render
+  the template with context, and return it.
+
+Correct Python UI handler:
+
+```python
+from pathlib import Path
+
+from fastapi import Request
+from fastapi.responses import HTMLResponse
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+
+BASE_DIR = Path(__file__).parent
+env = Environment(
+    loader=FileSystemLoader(BASE_DIR / "templates"),
+    autoescape=select_autoescape(("html", "j2")),
+)
+
+async def handle(request: Request) -> HTMLResponse:
+    items = []
+    html = env.get_template("index.html.j2").render(items=items)
+    return HTMLResponse(html)
 ```
-functions/python/orders-ui/handle.py
-functions/python/orders-ui/templates/index.html.j2
-functions/python/orders-ui/templates/partials/orders_table.html.j2
-functions/python/orders-ui/static/app.css
-functions/python/orders-api/handle.py
+
+Incorrect — never do this:
+
+```python
+async def handle(request: Request):
+    body = "<html>...</html>"
+    return {
+        "status": 200,
+        "headers": {"content-type": "text/html; charset=utf-8"},
+        "body": body,
+    }
 ```
 
 ## Choosing a language
 
 - Use the user's explicit language choice when they give one.
-- For a full app, default to **Python** so Jinja templates and iteration stay
-  simple.
-- Otherwise default to **Go**.
-- Use **Python** when the function changes frequently, is mostly business logic
-  or data shaping, or the user wants fast iteration.
-- Use **TypeScript** for JSON/HTTP-heavy functions and Node-style libraries.
+- Default to **Go** for backend micro-functions: sync handlers, async pub/sub
+  workers, API endpoints, and integrations.
+- Use **Python** (Jinja2, preferred) or **TypeScript** only for the UI function.
+  Do not write backend micro-functions in Python or TypeScript unless the user
+  explicitly asks or there is a concrete library reason; state the reason.
 - Use **Rust** for CPU-heavy or latency-sensitive functions.
 - Use **Lua** for tiny, low-overhead functions.
 
-Prefer one clear language per use case. Do not split a simple use case across
-languages unless the user asks for it.
+Keep the split clean: Go for meaningful micro-functions and pub/sub workers,
+one Python/TypeScript UI function for the screen. Do not duplicate domain logic
+across languages.
 
 ## Project rules
 
@@ -122,7 +193,10 @@ languages unless the user asks for it.
 - Inspect existing files before creating anything.
 - Use `create_function`, `update_function`, `delete_function`, and
   `create_endpoint` instead of hand-writing `.litefunctions/functions.json`.
-  Pass `ui: true` for server-rendered UI handlers.
+  Pass `ui: true` only for the single server-rendered UI handler.
+- Build micro-functions around domain actions/events, not a generic `-api`
+  layer. Prefer Go for those functions and async pub/sub workers for anything
+  that should run in the background.
 - Prefix every endpoint with the project: `/<project>/<name>`. That is what the
   gateway and the ingestor's `/lambda/<project>/<name>` route expect.
 - Keep the standard package layout so the portal sync and runtimes can find the
