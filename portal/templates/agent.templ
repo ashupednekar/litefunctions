@@ -106,8 +106,8 @@ templ AgentContent() {
 				</div>
 				<div id="agent-conversation" class="z-panel-body" style="flex:1;display:flex;flex-direction:column;gap:12px;min-height:380px;max-height:560px;overflow-y:auto">
 					<div style="display:flex;gap:9px">
-						<span class="z-user-avatar" style="width:24px;height:24px;background:rgba(182,156,255,.16);border-color:rgba(182,156,255,.35);color:#d8c9ff">AI</span>
-						<div style="flex:1;background:rgba(182,156,255,.045);border:1px solid rgba(182,156,255,.16);border-radius:6px;padding:9px 11px;font-size:11.5px;color:var(--text-2);line-height:1.6">Describe what you want to build. I will inspect the project, create the function packages, add routes, and commit everything to your repo.</div>
+						<span class="z-user-avatar" style="width:24px;height:24px;background:rgba(110,168,254,.16);border-color:rgba(110,168,254,.35);color:#cfe0ff">AI</span>
+						<div style="flex:1;background:rgba(110,168,254,.045);border:1px solid rgba(110,168,254,.16);border-radius:2px;padding:9px 11px;font-size:11.5px;color:var(--text-2);line-height:1.6">Describe what you want to build. I will inspect the project, create the function packages, add routes, and commit everything to your repo.</div>
 					</div>
 					<div class="z-help" id="agent-conversation-empty">No messages yet. Try one of the suggestions or write your own prompt.</div>
 				</div>
@@ -152,7 +152,7 @@ templ AgentContent() {
 			conversation.innerHTML = "";
 			const intro = document.createElement("div");
 			intro.style.cssText = "display:flex;gap:9px";
-			intro.innerHTML = '<span class="z-user-avatar" style="width:24px;height:24px;background:rgba(182,156,255,.16);border-color:rgba(182,156,255,.35);color:#d8c9ff">AI</span><div style="flex:1;background:rgba(182,156,255,.045);border:1px solid rgba(182,156,255,.16);border-radius:6px;padding:9px 11px;font-size:11.5px;color:var(--text-2);line-height:1.6">Describe what you want to build. I will inspect the project, create the function packages, add routes, and commit everything to your repo.</div>';
+			intro.innerHTML = '<span class="z-user-avatar" style="width:24px;height:24px;background:rgba(110,168,254,.16);border-color:rgba(110,168,254,.35);color:#cfe0ff">AI</span><div style="flex:1;background:rgba(110,168,254,.045);border:1px solid rgba(110,168,254,.16);border-radius:2px;padding:9px 11px;font-size:11.5px;color:var(--text-2);line-height:1.6">Describe what you want to build. I will inspect the project, create the function packages, add routes, and commit everything to your repo.</div>';
 			conversation.appendChild(intro);
 			const empty = document.createElement("div");
 			empty.className = "z-help";
@@ -176,12 +176,12 @@ templ AgentContent() {
 			avatar.style.height = "24px";
 			avatar.textContent = role === "assistant" ? "AI" : "You";
 			if (role === "assistant") {
-				avatar.style.background = "rgba(182,156,255,.16)";
-				avatar.style.borderColor = "rgba(182,156,255,.35)";
-				avatar.style.color = "#d8c9ff";
+				avatar.style.background = "rgba(110,168,254,.16)";
+				avatar.style.borderColor = "rgba(110,168,254,.35)";
+				avatar.style.color = "#cfe0ff";
 			}
 			const body = document.createElement("div");
-			body.style.cssText = "flex:1;border:1px solid var(--border);border-radius:6px;padding:9px 11px;font-size:11.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;background:rgba(255,255,255,.025);color:var(--text-2)";
+			body.style.cssText = "flex:1;border:1px solid var(--border);border-radius:2px;padding:9px 11px;font-size:11.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;background:rgba(255,255,255,.025);color:var(--text-2)";
 			body.textContent = text;
 			row.appendChild(avatar);
 			row.appendChild(body);

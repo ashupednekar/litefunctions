@@ -382,7 +382,7 @@ func DashboardContent(data DashboardData) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<div class=\"z-grid z-grid-2\" style=\"margin-top:14px\"><a href=\"/agent/\" class=\"z-action-card\"><span class=\"z-list-icon\" style=\"color:#c7b3ff;border-color:rgba(182,156,255,.25);background:rgba(182,156,255,.08)\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<div class=\"z-grid z-grid-2\" style=\"margin-top:14px\"><a href=\"/agent/\" class=\"z-action-card\"><span class=\"z-list-icon\" style=\"color:#8ab4ff;border-color:rgba(110,168,254,.25);background:rgba(110,168,254,.08)\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -398,7 +398,7 @@ func DashboardContent(data DashboardData) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</a> <a href=\"/dependencies/\" class=\"z-action-card\"><span class=\"z-list-icon\" style=\"color:#8ab4ff;border-color:rgba(138,180,255,.25);background:rgba(138,180,255,.08)\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</a> <a href=\"/dependencies/\" class=\"z-action-card\"><span class=\"z-list-icon\" style=\"color:#8ab4ff;border-color:rgba(110,168,254,.25);background:rgba(110,168,254,.08)\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -527,7 +527,7 @@ func DashboardContent(data DashboardData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "</button></div><div class=\"z-modal-body\"><div id=\"access-list\" class=\"z-list\" style=\"border:1px solid var(--border);border-radius:6px;overflow:hidden\"></div></div><div class=\"z-modal-foot\"><button class=\"z-btn\" data-close-modal>Close</button></div></div></div><!-- INVITE MODAL --><div id=\"invite-modal\" class=\"z-modal-backdrop\" onclick=\"closeInviteModal()\"><div class=\"z-modal\" onclick=\"event.stopPropagation()\"><div class=\"z-modal-header\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "</button></div><div class=\"z-modal-body\"><div id=\"access-list\" class=\"z-list\" style=\"border:1px solid var(--border);border-radius:2px;overflow:hidden\"></div></div><div class=\"z-modal-foot\"><button class=\"z-btn\" data-close-modal>Close</button></div></div></div><!-- INVITE MODAL --><div id=\"invite-modal\" class=\"z-modal-backdrop\" onclick=\"closeInviteModal()\"><div class=\"z-modal\" onclick=\"event.stopPropagation()\"><div class=\"z-modal-header\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
