@@ -36,7 +36,7 @@ dependencies:
   condition: rustfs.enabled
 - name: gitea
   repository: https://dl.gitea.com/charts/
-  version: 12.4.0
+  version: 12.7.0
   condition: gitea.enabled
 - name: actions
   repository: https://dl.gitea.com/charts/
