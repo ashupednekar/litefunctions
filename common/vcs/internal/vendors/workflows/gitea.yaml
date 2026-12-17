@@ -139,8 +139,9 @@ jobs:
         run: |
           echo "repo_name=$(basename '${{ gitea.repository }}')" >> "$GITHUB_OUTPUT"
 
-  # Static path: compile the function package into a dedicated image.
-  # Keep this list in sync with LANGUAGES; detect-changes validates it.
+  # Static path: compile each changed function package into a dedicated image.
+  # Gitea 1.27+ supports dynamic matrix expansion from job outputs, so every
+  # changed static function gets its own build instead of only the first one.
   build-static:
     needs: detect-changes
     if: needs.detect-changes.outputs.static-functions != '[]'
@@ -148,25 +149,29 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [go, rust]
+        target: ${{ fromJson(needs.detect-changes.outputs.static-functions) }}
     steps:
+      - name: Parse target
+        id: target
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          language="${TARGET%%:*}"
+          name="${TARGET#*:}"
+          if [ -z "$language" ] || [ -z "$name" ] || [ "$language" = "$name" ]; then
+            echo "Invalid static target: $TARGET" >&2
+            exit 1
+          fi
+          echo "language=$language" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           path: current-repo
 
-      - name: Select changed function
-        id: select
-        env:
-          LANGUAGE: ${{ matrix.language }}
-          STATIC_FUNCTIONS: ${{ needs.detect-changes.outputs.static-functions }}
-        run: |
-          name=$(echo "$STATIC_FUNCTIONS" | jq -r --arg p "${LANGUAGE}:" \
-            'map(select(startswith($p)) | sub($p; "")) | first // ""')
-          echo "name=$name" >> "$GITHUB_OUTPUT"
-
       - name: Fetch runtime sources
-        if: steps.select.outputs.name != ''
         run: |
           set -euo pipefail
           mkdir -p litefunctions
@@ -207,17 +212,15 @@ jobs:
           test -d litefunctions/runtimes
 
       - name: Setup Kaniko config
-        if: steps.select.outputs.name != ''
         run: |
           mkdir -p "$HOME/.docker"
           auth=$(printf '%s:%s' '${{ env.IMAGE_PREFIX }}' '${{ secrets.GITEA_TOKEN }}' | base64 | tr -d '\n')
           printf '{"auths":{"%s":{"auth":"%s"}}}\n' '${{ env.REGISTRY }}' "$auth" > "$HOME/.docker/config.json"
 
       - name: Inject function into runtime
-        if: steps.select.outputs.name != ''
         env:
-          LANG: ${{ matrix.language }}
-          NAME: ${{ steps.select.outputs.name }}
+          LANG: ${{ steps.target.outputs.language }}
+          NAME: ${{ steps.target.outputs.name }}
           REPO_NAME: ${{ needs.detect-changes.outputs.repo_name }}
         run: |
           set -euo pipefail
@@ -375,7 +378,6 @@ jobs:
           echo "IMAGE=${REGISTRY}/${IMAGE_PREFIX}/runtime-${LANG}-${REPO_NAME}-${NAME}" >> "$GITHUB_ENV"
 
       - name: Build and Push with Kaniko
-        if: steps.select.outputs.name != ''
         uses: docker://gcr.io/kaniko-project/executor:latest
         with:
           args: >
