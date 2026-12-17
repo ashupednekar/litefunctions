@@ -29,7 +29,7 @@ func HomeAgentContent(data HomeAgentData) templ.Component {
 			templ_7745c5c3_Var1 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = PageHead("Workspace", "Select a project, then build focused micro-functions and UI with the agent.", "Home", templ.Raw(`
+		templ_7745c5c3_Err = PageHead("Agent", "Select a project, then build focused micro-functions and UI with the agent.", "Build", templ.Raw(`
 		<button class="z-btn z-btn-primary" onclick="homeOpenProjectModal()">`+svgPlus()+` New project</button>
 	`)).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
@@ -243,7 +243,7 @@ func HomeAgentContent(data HomeAgentData) templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if data.ActiveProjectID == "" {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<div class=\"z-help\">Select a project above to configure the workspace.</div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<div class=\"z-help\">Select a project above to see its details.</div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

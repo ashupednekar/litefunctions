@@ -3,8 +3,8 @@
   "use strict";
 
   const navItems = [
+    { group: "Build", label: "Agent", href: "/", icon: "sparkles" },
     { group: "Build", label: "Functions", href: "/functions/", icon: "code", keys: "g f" },
-    { group: "Build", label: "Plan", href: "/agent/", icon: "sparkles" },
     { group: "Data", label: "Objects", href: "/data/", icon: "box" },
     { group: "Data", label: "Tables", href: "/data-model/", icon: "table" },
     { group: "Data", label: "Queries", href: "/queries/", icon: "braces" },

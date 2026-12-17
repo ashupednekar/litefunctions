@@ -207,7 +207,7 @@ func DataModelContent() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "<div>Tip: describe the table in Plan to generate columns, queries and relationships automatically.</div></div></div><div class=\"z-modal-foot\"><button class=\"z-btn\" data-close-modal>Cancel</button> <button class=\"z-btn z-btn-primary\" onclick=\"zCloseModal('table-modal'); toast('Table added to draft schema','success')\">Create table</button></div></div></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "<div>Tip: describe the table in Agent to generate columns, queries and relationships automatically.</div></div></div><div class=\"z-modal-foot\"><button class=\"z-btn\" data-close-modal>Cancel</button> <button class=\"z-btn z-btn-primary\" onclick=\"zCloseModal('table-modal'); toast('Table added to draft schema','success')\">Create table</button></div></div></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

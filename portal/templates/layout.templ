@@ -38,8 +38,8 @@ templ BaseLayout(data ShellData, content templ.Component) {
 					<nav class="z-sidebar-scroll">
 						<div class="z-nav-section">
 							<div class="z-nav-label">Build</div>
+							@NavItem("/", "Agent", "sparkles", data.Active == "home", "")
 							@NavItem("/functions/", "Functions", "code", data.Active == "functions", "")
-							@NavItem("/agent/", "Plan", "sparkles", data.Active == "agent", "")
 						</div>
 						<div class="z-nav-section">
 							<div class="z-nav-label">Project</div>
@@ -105,6 +105,7 @@ templ BaseLayout(data ShellData, content templ.Component) {
 										<div style="font-size:10px;color:var(--text-3)">{ data.Role }</div>
 									</div>
 								</div>
+								<a href="/" class="z-user-menu-item">@Icon("sparkles", "") Agent</a>
 								<a href="/functions/" class="z-user-menu-item">@Icon("code", "") Functions</a>
 								<a href="/configuration/" class="z-user-menu-item">@Icon("key", "") Project settings</a>
 								<div class="z-user-menu-sep"></div>
