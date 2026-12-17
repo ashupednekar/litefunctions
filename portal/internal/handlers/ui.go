@@ -170,6 +170,7 @@ func (h *UIHandlers) Home(ctx *gin.Context) {
 					}
 					chats, err := q.ListAgentChatsForSession(ctx.Request.Context(), agentadaptor.ListAgentChatsForSessionParams{
 						SessionID: session.ID,
+						ProjectID: projectUUID,
 						Limit:     1,
 					})
 					if err == nil && len(chats) > 0 {

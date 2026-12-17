@@ -7,12 +7,24 @@ ON CONFLICT (id) DO UPDATE SET
     model = EXCLUDED.model,
     provider = EXCLUDED.provider,
     updated_at = now()
+WHERE agent_sessions.project_id = EXCLUDED.project_id
 RETURNING *;
 
 -- name: GetAgentSession :one
 SELECT *
 FROM agent_sessions
 WHERE id = $1;
+
+-- name: GetAgentSessionForProject :one
+SELECT *
+FROM agent_sessions
+WHERE id = $1
+  AND project_id = $2;
+
+-- name: DeleteAgentSession :exec
+DELETE FROM agent_sessions
+WHERE id = $1
+  AND project_id = $2;
 
 -- name: ListAgentSessionsForProject :many
 SELECT *
@@ -37,12 +49,19 @@ SELECT *
 FROM agent_chats
 WHERE id = $1;
 
+-- name: GetAgentChatForProject :one
+SELECT *
+FROM agent_chats
+WHERE id = $1
+  AND project_id = $2;
+
 -- name: ListAgentChatsForSession :many
 SELECT *
 FROM agent_chats
 WHERE session_id = $1
+  AND project_id = $2
 ORDER BY started_at DESC
-LIMIT $2;
+LIMIT $3;
 
 -- name: FinishAgentChat :one
 UPDATE agent_chats

@@ -5,7 +5,7 @@ templ HomeAgentContent(data HomeAgentData) {
 		<button class="z-btn z-btn-primary" onclick="homeOpenProjectModal()">`+svgPlus()+` New project</button>
 	`))
 
-	<div id="home-agent" data-project={ data.ActiveProject } hidden></div>
+	<div id="home-agent" data-project={ data.ActiveProject } data-project-id={ data.ActiveProjectID } hidden></div>
 
 	<div class="z-panel z-gcp-projects">
 		<div class="z-panel-header">
@@ -192,7 +192,7 @@ templ HomeAgentContent(data HomeAgentData) {
 
 		function homeSessionKey() {
 			const el = document.getElementById("home-agent");
-			return "lws_agent_session:" + ((el && el.dataset.project) || "project");
+			return "lws_agent_session:" + ((el && (el.dataset.projectId || el.dataset.project)) || "project");
 		}
 
 		function homeNewSession() {

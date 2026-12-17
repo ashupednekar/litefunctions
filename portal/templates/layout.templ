@@ -165,7 +165,7 @@ templ BaseLayout(data ShellData, content templ.Component) {
 				<span class="z-kbd">⌘</span><span class="z-kbd">J</span>
 			</button>
 
-			<div id="agent-dock" class="z-agent-palette" data-agent-project={ data.ProjectName } onclick="closeAgentDock()">
+			<div id="agent-dock" class="z-agent-palette" data-agent-project={ data.ProjectID } onclick="closeAgentDock()">
 				<div id="agent-dock-panel" class="z-agent-palette-box" onclick="event.stopPropagation()" hidden>
 					<div class="z-spotlight-input-row">
 						@Icon("sparkles", "")
