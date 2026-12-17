@@ -4,10 +4,6 @@ on:
   push:
     branches: [ "main" ]
 
-concurrency:
-  group: ${{ gitea.workflow }}-${{ gitea.ref }}-${{ gitea.sha }}
-  cancel-in-progress: false
-
 env:
   REGISTRY: litefunctions-zot:5000
   IMAGE_PREFIX: ashudev
@@ -301,19 +297,25 @@ jobs:
               # owns dependencies, so drop the function-level module files.
               PACKAGE_ROOT="litefunctions/$CONTEXT/functions"
               PACKAGE_NAME=$(basename "$FUNCTION_DIR" | tr -c '[:alnum:]_' '-' | sed 's/^-*//; s/-*$//')
+              PACKAGE_IDENT=$(printf 'fn_%s' "$PACKAGE_NAME" | tr -c '[:alnum:]_' '_')
               FUNCTION_PACKAGE_DIR="$PACKAGE_ROOT/$PACKAGE_NAME"
               mkdir -p "$FUNCTION_PACKAGE_DIR"
               cp -R "$FUNCTION_DIR"/. "$FUNCTION_PACKAGE_DIR"/
               rm -f "$FUNCTION_PACKAGE_DIR/go.mod" "$FUNCTION_PACKAGE_DIR/go.sum"
 
+              # Go functions are often authored as standalone programs
+              # (package main). The runtime wrapper imports the package, so
+              # rewrite every package main file to an importable package name.
+              find "$FUNCTION_PACKAGE_DIR" -type f -name '*.go' -print0 | while IFS= read -r -d '' file; do
+                if [ "$(awk '/^package[[:space:]]+/{print $2; exit}' "$file")" = "main" ]; then
+                  sed -i -E "s/^package[[:space:]]+main([[:space:]]|$)/package $PACKAGE_IDENT/" "$file"
+                fi
+              done
+
               # cmd/ is optional; move the entrypoint to the package root so it
               # can be imported even when authored under cmd/.
               if [ "$ENTRYPOINT" != "handle.$EXT" ]; then
-                ENTRYPOINT_FILE="$FUNCTION_PACKAGE_DIR/$ENTRYPOINT"
-                if [ "$(awk '/^package[[:space:]]+/{print $2; exit}' "$ENTRYPOINT_FILE")" = "main" ]; then
-                  sed -i -E "s/^package[[:space:]]+.*/package $PACKAGE_NAME/" "$ENTRYPOINT_FILE"
-                fi
-                mv "$ENTRYPOINT_FILE" "$FUNCTION_PACKAGE_DIR/handle.$EXT"
+                mv "$FUNCTION_PACKAGE_DIR/$ENTRYPOINT" "$FUNCTION_PACKAGE_DIR/handle.$EXT"
               fi
 
               MODULE=$(awk '/^module[[:space:]]+/{print $2; exit}' "litefunctions/$CONTEXT/go.mod")

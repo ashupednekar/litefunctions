@@ -243,17 +243,22 @@ jobs:
           MODULE=$(awk '/^module[[:space:]]+/{print $2; exit}' litefunctions/runtimes/go/go.mod)
           PACKAGE_ROOT="litefunctions/runtimes/go/functions"
           PACKAGE_NAME=$(basename "$FUNCTION_DIR" | tr -c '[:alnum:]_' '-' | sed 's/^-*//; s/-*$//')
+          PACKAGE_IDENT=$(printf 'fn_%s' "$PACKAGE_NAME" | tr -c '[:alnum:]_' '_')
           FUNCTION_PACKAGE_DIR="$PACKAGE_ROOT/$PACKAGE_NAME"
           mkdir -p "$FUNCTION_PACKAGE_DIR"
           cp -R "$FUNCTION_DIR"/. "$FUNCTION_PACKAGE_DIR"/
           rm -f "$FUNCTION_PACKAGE_DIR/go.mod" "$FUNCTION_PACKAGE_DIR/go.sum"
 
-          if [ "$ENTRYPOINT" != "handle.go" ]; then
-            ENTRYPOINT_FILE="$FUNCTION_PACKAGE_DIR/$ENTRYPOINT"
-            if [ "$(awk '/^package[[:space:]]+/{print $2; exit}' "$ENTRYPOINT_FILE")" = "main" ]; then
-              sed -i -E "s/^package[[:space:]]+.*/package $PACKAGE_NAME/" "$ENTRYPOINT_FILE"
+          # Go functions are often authored as standalone programs (package
+          # main). Rewrite every package main file into an importable package.
+          find "$FUNCTION_PACKAGE_DIR" -type f -name '*.go' -print0 | while IFS= read -r -d '' file; do
+            if [ "$(awk '/^package[[:space:]]+/{print $2; exit}' "$file")" = "main" ]; then
+              sed -i -E "s/^package[[:space:]]+main([[:space:]]|$)/package $PACKAGE_IDENT/" "$file"
             fi
-            mv "$ENTRYPOINT_FILE" "$FUNCTION_PACKAGE_DIR/handle.go"
+          done
+
+          if [ "$ENTRYPOINT" != "handle.go" ]; then
+            mv "$FUNCTION_PACKAGE_DIR/$ENTRYPOINT" "$FUNCTION_PACKAGE_DIR/handle.go"
           fi
 
           if [ "$TARGET_FILE" = "function_async.go" ]; then
