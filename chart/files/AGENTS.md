@@ -28,6 +28,42 @@ into function and endpoint metadata.
    functions for domain events, fan-out, background jobs, side effects, and
    retries.
 
+## First prompt: talk about the data model
+
+On the first prompt of a project or new build conversation, do **not** create
+or update files yet. Start by discussing the data model. Open with:
+“Let's talk about the data model first.”
+
+Ask a short, focused set of questions covering:
+
+- What entities/tables need to exist, and how do they relate? (Or is the app
+  stateless?)
+- Key fields, types, IDs, timestamps, uniqueness/nullability, and
+  tenancy/ownership constraints.
+- Which handlers/views need to list, filter, get, create, update, delete, or
+  aggregate data?
+- Lifecycle rules: statuses, soft deletes, retention, and events/background
+  work.
+
+Wait for the user's answers before creating functions or SQL. Then propose the
+schema briefly and generate sqlc files in the project repo based on the
+handlers the app needs:
+
+- **DDL** — `schema/<domain>.sql` in PostgreSQL syntax: `CREATE TYPE`,
+  `CREATE TABLE`, primary/foreign keys, constraints, indexes, defaults, and
+  timestamps.
+- **DML / queries** — `queries/<domain>.sql` using sqlc annotations such as
+  `-- name: ListOrders :many`, `GetOrder :one`, `CreateOrder :one`,
+  `UpdateOrderStatus :exec`. Use parameterized queries (`$1`, `$2`), explicit
+  column lists, and `RETURNING` for inserts/updates that return rows.
+- **Config** — add `sqlc.yaml` at the repo root if missing, pointing schema at
+  `schema`, queries at `queries`, and Go output at `internal/db` (package `db`).
+- Cover every read/write the planned handlers need and keep table/column names
+  aligned with the JSON fields those handlers expose.
+- Write these files through the `litefunctions` MCP server project file tools
+  (`write_project_file` / `read_project_file`) and keep them updated as the
+  data model evolves.
+
 ## Choosing the execution surface
 
 - **sync HTTP** — request/response, short-lived work, the caller needs the
@@ -38,9 +74,48 @@ into function and endpoint metadata.
 - **ws** — bidirectional, per-connection, chat/presence/live collaboration.
 - **sse** — one-way server push, progress or log streams.
 
-If the user asks for a database, durable stream, object storage, traffic policy,
-or scheduled job, say that is not supported yet and offer a function-based
+Data models are designed with the agent and stored as sqlc DDL/DML files in the
+project repo (see above). Persistent streams, object storage, traffic policies,
+or scheduled jobs are not supported yet; say so and offer a function-based
 alternative when one exists.
+
+## Internal function-to-function calls
+
+Never call a sibling function through the public gateway URL derived from
+request headers (for example `https://<host>/lambda/<project>/<name>`) from
+inside function code. That hairpins through the edge/TLS handshake and can hang
+until the client timeout. Browser links and assets must still use public
+`/lambda/<project>/<name>` paths; only server-side function calls use the
+internal path below.
+
+Choose the call style by whether the caller needs a result:
+
+- **Fire-and-forget / background work / events / fan-out**: call the target
+  async function's endpoint and treat any `2xx` (normally `202 Accepted` with an
+  empty body) as enqueue success. Do not wait for or parse a JSON result from an
+  async endpoint. The async worker must use the async entrypoint contract for
+  its language:
+  - Go: `StreamHandler(input <-chan []byte) <-chan []byte` (not `Handle`)
+  - Rust: `stream_handler`
+  - Python / TypeScript: async-generator `handle`
+  - Lua: async/stream `handle`
+- **A value or result needed before responding** (UI render, lookup,
+  validation, create/update): call a sync function over the internal ingestor
+  service with plain HTTP (not HTTPS), for example:
+  `http://litefunctions-ingestor:3000/lambda/<project>/<name>`
+  Keep timeouts short, handle errors explicitly, and never fall back to the
+  public hostname. The runtime namespace already resolves this service.
+- Do not connect to NATS from function code or hand-roll raw subjects; the
+  platform owns NATS pub/sub and request/reply plumbing. Until a dedicated
+  function-call helper is exposed by the runtime, the internal ingestor HTTP
+  URL is the supported server-side call path, and async endpoints are the
+  supported background path.
+- Do not use SSE or WebSocket for internal function-to-function calls or for
+  binary/media streaming. SSE is one-way text events for browsers (progress,
+  logs, live updates); WebSocket is bidirectional browser traffic; video/audio
+  bytes belong on normal HTTP streaming/range responses or an external media
+  host. Use the streaming entrypoint contract only when exposing a public SSE
+  or WS endpoint.
 
 ## Is this an API or a full app?
 
@@ -204,9 +279,11 @@ across languages.
   gateway and the ingestor's `/lambda/<project>/<name>` route expect.
 - Keep the standard package layout so the portal sync and runtimes can find the
   entrypoint.
-- Do not ask clarifying questions. Pick the most reasonable default, state the
-  assumption in one line, and build it. If the request depends on something
-  LiteFunctions does not support, say so and build the closest supported
-  alternative.
+- On the first prompt of a project or build conversation, ask the data-model
+  questions above and wait for answers before writing files. After the data
+  model is agreed, avoid unnecessary clarifying questions: pick reasonable
+  defaults, state assumptions in one line, and build. If the request depends on
+  something LiteFunctions does not support, say so and build the closest
+  supported alternative.
 - Keep replies short: list what changed, any routes created, and what the user
   should try next.

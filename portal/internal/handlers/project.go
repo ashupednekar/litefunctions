@@ -279,7 +279,7 @@ func (h *ProjectHandlers) JoinProjectByInvite(c *gin.Context) {
 	}
 
 	c.JSON(200, gin.H{
-		"project_id": invite.ProjectID,
+		"project_id": hex.EncodeToString(invite.ProjectID.Bytes[:]),
 	})
 }
 

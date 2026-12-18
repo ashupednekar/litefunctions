@@ -176,7 +176,7 @@ templ BaseLayout(data ShellData, content templ.Component) {
 					<div id="agent-dock-messages" class="z-agent-palette-messages">
 						<div class="z-agent-empty">
 							<div class="z-agent-empty-title">Describe what you want to build.</div>
-							<div class="z-agent-empty-sub">The agent can add HTTP functions, WebSocket/SSE functions, and async NATS consumers to this project. Databases and persistent streams are not supported yet.</div>
+							<div class="z-agent-empty-sub">The agent can add HTTP functions, WebSocket/SSE functions, async NATS consumers, and design your data model in sqlc SQL. Persistent streams are not supported yet.</div>
 							<div class="z-agent-suggestions">
 								<button class="z-chip-btn" type="button" onclick="agentSuggest('Build a health endpoint as a Go function')">Health endpoint</button>
 								<button class="z-chip-btn" type="button" onclick="agentSuggest('Create an async consumer that reacts to order.paid events and logs the payload')">Async consumer</button>
