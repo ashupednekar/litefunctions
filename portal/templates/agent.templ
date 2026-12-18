@@ -8,7 +8,7 @@ templ AgentContent() {
 
 	<div class="z-alert z-alert-blue" style="margin-bottom:14px">
 		@Icon("sparkles", "")
-		<div><strong style="color:var(--text);font-weight:550">Live agent.</strong> Changes are committed to the project repo and synced back after every turn. Databases, persistent streams, object storage, and traffic policies are not supported yet.</div>
+		<div><strong style="color:var(--text);font-weight:550">Live agent.</strong> Changes are committed to the project repo and synced back after every turn. Data models are generated as sqlc DDL and DML. Persistent streams, object storage, and traffic policies are not supported yet.</div>
 	</div>
 
 	<div class="z-agent-layout">
@@ -88,7 +88,7 @@ templ AgentContent() {
 					<div class="z-divider"></div>
 					<div style="display:flex;gap:9px;align-items:flex-start">
 						<span class="z-dot z-dot-amber" style="margin-top:4px"></span>
-						<div><div style="font-size:11px;color:var(--text-2)">Not yet</div><div class="z-help">Databases, persistent streams, object storage, traffic policies, scheduled jobs</div></div>
+						<div><div style="font-size:11px;color:var(--text-2)">Not yet</div><div class="z-help">Persistent streams, object storage, traffic policies, scheduled jobs</div></div>
 					</div>
 				</div>
 			</div>
@@ -115,7 +115,7 @@ templ AgentContent() {
 						<input id="agent-followup" class="z-input" placeholder="Refine the result…" onkeydown="if(event.key==='Enter'){agentPagePrompt(this.value); this.value=''}"/>
 						<button class="z-btn z-btn-primary" onclick="agentPagePrompt(document.getElementById('agent-followup').value); document.getElementById('agent-followup').value=''">@Icon("arrow-right", "")</button>
 					</div>
-					<div class="z-help" style="margin-top:8px">The agent can say “not supported yet” for databases and persistent streams.</div>
+					<div class="z-help" style="margin-top:8px">The agent will talk through your data model first, then generate sqlc schema and queries.</div>
 				</div>
 			</div>
 

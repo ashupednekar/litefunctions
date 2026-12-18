@@ -132,7 +132,7 @@ func TestServicePromptIncludesProjectRules(t *testing.T) {
 	if result.SessionID != "ses_3" || result.Text != "ok" {
 		t.Fatalf("result = %#v", result)
 	}
-	for _, want := range []string{"orders", "not supported yet", "litefunctions", "health endpoint"} {
+	for _, want := range []string{"orders", "data model", "not supported yet", "litefunctions", "health endpoint"} {
 		if !strings.Contains(prompt, want) {
 			t.Fatalf("prompt missing %q:\n%s", want, prompt)
 		}

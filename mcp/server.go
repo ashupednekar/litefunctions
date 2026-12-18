@@ -213,10 +213,13 @@ var errNotFound = errors.New("not found")
 const serverInstructions = `LiteFunctions MCP server.
 
 Use these tools to build and edit functions in a LiteFunctions project.
-Supported artefacts: sync HTTP functions, WebSocket/SSE functions, and async
-NATS consumers. Databases, persistent streams, object storage, traffic
-policies, and scheduled jobs are not supported yet; tell the user that instead
-of inventing APIs.
+Supported artefacts: sync HTTP functions, WebSocket/SSE functions, async NATS
+consumers, and sqlc schema/query files for the project data model. Persistent
+streams, object storage, traffic policies, and scheduled jobs are not supported
+yet; tell the user that instead of inventing APIs. On the first prompt for a
+project or build conversation, ask focused questions about the data model before
+writing files; then generate sqlc DDL under schema/ and DML under queries/ based
+on the handlers the app needs.
 
 Use list_projects, create_project, and select_project when the user has not
 chosen a project or asks for a new one. Then pass the selected project name to

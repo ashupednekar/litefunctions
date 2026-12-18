@@ -4,6 +4,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"log/slog"
+	"net/http"
 
 	vcs "github.com/ashupednekar/litefunctions/common/vcs/pkg"
 	accessadaptors "github.com/ashupednekar/litefunctions/portal/internal/access/adaptors"
@@ -88,6 +89,11 @@ func ProjectMiddleware(s *state.AppState) gin.HandlerFunc {
 			c.AbortWithStatusJSON(500, gin.H{"error": "error instantiating repo"})
 			return
 		}
+		// Keep the project selector cookie writable from JavaScript and migrate
+		// older HttpOnly cookies on the next page load.
+		c.SetSameSite(http.SameSiteLaxMode)
+		c.SetCookie("lws_project", projectIDHex, 60*60*24*30, "/", "", false, false)
+
 		c.Set("repo", r)
 		c.Set("projectName", projectName)
 		c.Set("projectUUID", projectUUID)

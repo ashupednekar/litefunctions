@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"log/slog"
+	"net/http"
 	"strings"
 	"time"
 
@@ -147,7 +148,13 @@ func (h *UIHandlers) Home(ctx *gin.Context) {
 		data.ActiveProjectID = projects[0].ID
 		data.ActiveProject = projects[0].Name
 		data.Role = projects[0].Role
-		ctx.SetCookie("lws_project", projects[0].ID, 60*60*24*30, "/", "", false, true)
+	}
+	if data.ActiveProjectID != "" {
+		// The project switcher updates this cookie from JavaScript, so it must
+		// not be HttpOnly. Refresh existing cookies too so older HttpOnly ones
+		// are replaced.
+		ctx.SetSameSite(http.SameSiteLaxMode)
+		ctx.SetCookie("lws_project", data.ActiveProjectID, 60*60*24*30, "/", "", false, false)
 	}
 
 	if data.ActiveProjectID != "" && h.state.DBPool != nil {

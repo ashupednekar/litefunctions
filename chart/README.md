@@ -163,9 +163,9 @@ Both services stay cluster-internal by default. The portal reaches OpenCode at
 `~/.config/opencode/AGENTS.md`, so language selection and async guidance can be
 edited without changing Go code. The OpenCode config is kept in
 `chart/files/opencode.json` and rendered into the same config directory.
-Databases, persistent streams, object storage, and traffic policies are
-intentionally not wired into the agent yet; the agent is instructed to say they
-are unsupported.
+Data models are designed with the agent and stored in the project repo as sqlc
+DDL/DML. Persistent streams, object storage, and traffic policies are still not
+wired into the agent; it is instructed to say they are unsupported.
 
 #### Operator Settings
 

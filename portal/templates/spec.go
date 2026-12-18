@@ -71,7 +71,7 @@ type ShellData struct {
 // PageUsesDummyData lists the UI-only surfaces that currently render fixtures.
 func PageUsesDummyData(active string) bool {
 	switch active {
-	case "overview", "dependencies", "data-model", "queries", "data",
+	case "overview", "dependencies", "queries", "data",
 		"pubsub", "compute", "configuration",
 		"access", "audit":
 		return true
@@ -227,32 +227,6 @@ func Create(ctx context.Context, req CreateOrderInput) (Order, error) {
 	}
 	return order, store.PublishOrderCreated(ctx, order)
 }
-`
-}
-
-func dataModelSQL() string {
-	return `-- schema: orders · dialect: postgresql 16
-CREATE TYPE order_status AS ENUM (
-  'pending', 'paid', 'shipped', 'cancelled'
-);
-
-CREATE TABLE customers (
-  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  email       TEXT NOT NULL UNIQUE,
-  name        TEXT NOT NULL,
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-CREATE TABLE orders (
-  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  customer_id UUID NOT NULL REFERENCES customers(id),
-  status      order_status NOT NULL DEFAULT 'pending',
-  currency    CHAR(3) NOT NULL DEFAULT 'USD',
-  total_cents BIGINT NOT NULL DEFAULT 0,
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-CREATE INDEX idx_orders_customer ON orders(customer_id, created_at DESC);
 `
 }
 
