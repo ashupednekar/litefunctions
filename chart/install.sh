@@ -220,9 +220,26 @@ ensure_cluster() {
   kubectl get nodes
 }
 
+remove_standalone_ingressgateway() {
+  # Earlier installs used profile=default, which adds a standalone
+  # istio-ingressgateway that no Gateway API route uses. The chart's Gateway
+  # creates and owns its own gateway data plane instead.
+  stale_gateway=$(kubectl -n "$ISTIO_NAMESPACE" get \
+    deployment,service,horizontalpodautoscaler,poddisruptionbudget,serviceaccount,role,rolebinding \
+    -l app=istio-ingressgateway --ignore-not-found -o name)
+  if [ -z "$stale_gateway" ]; then
+    return 0
+  fi
+  echo "Removing redundant standalone istio-ingressgateway from $ISTIO_NAMESPACE"
+  kubectl -n "$ISTIO_NAMESPACE" delete \
+    deployment,service,horizontalpodautoscaler,poddisruptionbudget,serviceaccount,role,rolebinding \
+    -l app=istio-ingressgateway --ignore-not-found
+}
+
 ensure_istio() {
   control_plane=$(kubectl -n "$ISTIO_NAMESPACE" get deployment istiod --ignore-not-found -o name)
   if [ -n "$control_plane" ]; then
+    remove_standalone_ingressgateway
     return 0
   fi
 
@@ -243,12 +260,13 @@ ensure_istio() {
   fi
 
   echo "Installing Istio in $ISTIO_NAMESPACE"
-  "$istioctl_bin" install --kubeconfig "$KUBECONFIG" --set profile=default \
+  "$istioctl_bin" install --kubeconfig "$KUBECONFIG" --set profile=minimal \
     --set "namespace=$ISTIO_NAMESPACE" \
     --set "values.global.istioNamespace=$ISTIO_NAMESPACE" \
     --set "values.pilot.resources.requests.memory=${ISTIOD_MEMORY_REQUEST:-256Mi}" \
     --skip-confirmation
   kubectl -n "$ISTIO_NAMESPACE" get deployment istiod
+  remove_standalone_ingressgateway
 }
 
 mkcert_setup() {

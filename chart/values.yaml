@@ -1,9 +1,6 @@
 gatewayApi:
   enabled: true
   gatewayClassName: istio
-  ingressGateway:
-    serviceName: istio-ingressgateway
-    namespace: istio-system
   hosts:
     portal: []
     gitea: []
